@@ -21,6 +21,8 @@ const LINKS = [
   { to: '/novita', label: 'Novità' },
   { to: '/promemoria', label: 'Promemoria' },
   { to: '/importa', label: 'Importa chat' },
+  { to: '/collega', label: 'Collega Telegram / WhatsApp' },
+  { to: '/collega', label: 'Collega Telegram / WhatsApp' },
   { to: '/scusa', label: 'Fare pace' },
   { to: '/persone', label: 'Persone' },
 ]
@@ -38,12 +40,14 @@ function InfoRow({ label, value }: { label: string; value?: string | null }) {
 
 export default function ProfilePage({ partner }: { partner: Partner }) {
   const { importantDates } = usePartnerData(partner.id)
-  const { del } = useData()
+  const { data, del } = useData()
   const [prefsOpen, setPrefsOpen] = useState(false)
   const [dateOpen, setDateOpen] = useState(false)
   const [editingDate, setEditingDate] = useState<ImportantDate | null>(null)
   const [error, setError] = useState<string | null>(null)
   const today = todayISO()
+  const partnerLinks = data.chat_links.filter((link) => link.partner_id === partner.id)
+  const partnerLinks = data.chat_links.filter((link) => link.partner_id === partner.id)
 
   const rows = useMemo(() => {
     return importantDates
@@ -147,6 +151,62 @@ export default function ProfilePage({ partner }: { partner: Partner }) {
                   <ConfirmButton onConfirm={() => removeDate(date.id)}>Elimina</ConfirmButton>
                 </div>
               </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Card className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl text-ink">Fonti collegate</h2>
+        </div>
+
+        {partnerLinks.length === 0 ? (
+          <p className="text-sm text-muted">Nessuna fonte collegata.</p>
+        ) : (
+          <div className="space-y-2">
+            {partnerLinks.map((link) => (
+              <Link
+                key={link.id}
+                to="/collega"
+                className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 text-sm text-ink hover:bg-line/30"
+              >
+                <span className="font-medium">
+                  {link.source === 'telegram' ? 'Telegram' : 'WhatsApp'}
+                </span>
+                <span className="truncate text-muted">{link.chat_label ?? 'Chat'}</span>
+                <span className="whitespace-nowrap text-muted">
+                  {link.last_run_at ? new Date(link.last_run_at).toLocaleDateString() : 'Mai aggiornata'}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Card className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl text-ink">Fonti collegate</h2>
+        </div>
+
+        {partnerLinks.length === 0 ? (
+          <p className="text-sm text-muted">Nessuna fonte collegata.</p>
+        ) : (
+          <div className="space-y-2">
+            {partnerLinks.map((link) => (
+              <Link
+                key={link.id}
+                to="/collega"
+                className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 text-sm text-ink hover:bg-line/30"
+              >
+                <span className="font-medium">
+                  {link.source === 'telegram' ? 'Telegram' : 'WhatsApp'}
+                </span>
+                <span className="truncate text-muted">{link.chat_label ?? 'Chat'}</span>
+                <span className="whitespace-nowrap text-muted">
+                  {link.last_run_at ? new Date(link.last_run_at).toLocaleDateString() : 'Mai aggiornata'}
+                </span>
+              </Link>
             ))}
           </div>
         )}

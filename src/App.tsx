@@ -23,6 +23,8 @@ import ApologizePage from './pages/Apologize'
 import ImportChatPage from './pages/ImportChat'
 import Onboarding from './pages/Onboarding'
 import InboxPage from './pages/Inbox'
+import ConnectPage from './pages/Connect'
+import ConnectPage from './pages/Connect'
 
 function LoadingScreen() {
   return (
@@ -199,6 +201,7 @@ function Shell() {
             }
           />
           <Route path="/novita" element={<InboxPage />} />
+          <Route path="/collega" element={<ConnectPage />} />
         </Routes>
       </main>
       <BottomTabs />
