@@ -1,9 +1,9 @@
-import { toISO, parseISO, nextOccurrence } from './dates'
+import { toISO, parseISO } from './dates'
 
 export type PrefCategory = 'cibo' | 'fiori' | 'luoghi' | 'hobby' | 'non_gradisce'
 
 export interface AnalysisPreference {
-  category: PrefCategory
+  category: string
   text: string
   evidence: string
 }
@@ -15,7 +15,7 @@ export interface AnalysisWish {
 }
 
 export interface AnalysisDate {
-  kind: 'birthday' | 'anniversary' | 'custom'
+  kind: string
   label: string
   date: string /* 'YYYY-MM-DD' or 'MM-DD' */
   evidence: string

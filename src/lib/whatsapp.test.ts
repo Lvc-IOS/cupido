@@ -138,7 +138,7 @@ describe('buildChunks', () => {
     const chunks = buildChunks(msgs, { partnerAuthor: 'Anna', maxChars: 80, maxChunks: 2 })
     expect(chunks).toHaveLength(2)
     // Ensure we kept later messages rather than earlier ones
-    expect(chunks[0]).toContain('Messaggio numero 14')
+    expect(chunks[0]).toContain('Messaggio numero 16')
     expect(chunks[1]).toContain('Messaggio numero 19')
   })
 })

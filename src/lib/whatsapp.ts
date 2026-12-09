@@ -60,58 +60,93 @@ function makeIsoDate(year: number, month: number, day: number): string {
 }
 
 function extractTimestamp(line: string, swapDayMonth: boolean): TimestampInfo | null {
-  const androidRe =
-    /^(\d{1,2})\/(\d{1,2})\/(\d{2}(?:\d{2})?)[\t ]*,[\t ]*(\d{1,2}):(\d{2})(?::(\d{2}))?(?:[\t ]*([AaPp]\.?[Mm]\.?))?[\t ]*-[\t ]*(.*)$/
-  const iosRe =
-    /^\[(\d{1,2})\/(\d{1,2})\/(\d{2}(?:\d{2})?)[\t ]*,[\t ]*(\d{1,2}):(\d{2})(?::(\d{2}))?\][\t ]*(.*)$/
+  const androidMatch =
+    /^(\d{1,2})\/(\d{1,2})\/(\d{2}(?:\d{2})?)[\t ]*,[\t ]*(\d{1,2}):(\d{2})(?::(\d{2}))?(?:[\t ]*([AaPp]\.?[Mm]\.?))?[\t ]*-[\t ]*(.*)$/.exec(line)
+  if (androidMatch) {
+    const [, firstNumStr, secondNumStr, rawYear, hourStr, minuteStr, secondsStr, meridiemStr, rest] = androidMatch
+    const firstNum = Number(firstNumStr)
+    const secondNum = Number(secondNumStr)
+    const hour = Number(hourStr)
+    const minute = Number(minuteStr)
+    const seconds = secondsStr ? Number(secondsStr) : 0
 
-  const m = androidRe.exec(line) ?? iosRe.exec(line)
-  if (!m) return null
+    let adjustedHour = hour
+    const meridiem = meridiemStr?.toLowerCase()
+    if (meridiem) {
+      const isPM = meridiem.includes('p')
+      if (isPM && hour !== 12) adjustedHour += 12
+      if (!isPM && hour === 12) adjustedHour = 0
+    }
 
-  const firstNum = Number(m[1])
-  const secondNum = Number(m[2])
-  const rawYear = m[3]
-  const hour = Number(m[4])
-  const minute = Number(m[5])
-  const seconds = m[6] ? Number(m[6]) : 0
+    if (adjustedHour < 0 || adjustedHour > 23 || minute < 0 || minute > 59 || seconds < 0 || seconds > 59) {
+      return null
+    }
 
-  // Detect 12-hour meridiem from android-style lines (group 7)
-  let adjustedHour = hour
-  const meridiem = m[7]?.toLowerCase()
-  if (meridiem) {
-    const isPM = meridiem.includes('p')
-    if (isPM && hour !== 12) adjustedHour += 12
-    if (!isPM && hour === 12) adjustedHour = 0
+    const year = rawYear.length === 2 ? 2000 + Number(rawYear) : Number(rawYear)
+
+    let month: number
+    let day: number
+    if (swapDayMonth) {
+      month = firstNum
+      day = secondNum
+    } else {
+      day = firstNum
+      month = secondNum
+    }
+
+    if (!isValidMonthDay(year, month, day)) return null
+
+    return {
+      year,
+      month,
+      day,
+      hour: adjustedHour,
+      minute,
+      rest: rest ?? '',
+    }
   }
 
-  if (adjustedHour < 0 || adjustedHour > 23 || minute < 0 || minute > 59 || seconds < 0 || seconds > 59) {
-    return null
+  const iosMatch =
+    /^\[(\d{1,2})\/(\d{1,2})\/(\d{2}(?:\d{2})?)[\t ]*,[\t ]*(\d{1,2}):(\d{2})(?::(\d{2}))?\][\t ]*(.*)$/.exec(line)
+  if (iosMatch) {
+    const [, firstNumStr, secondNumStr, rawYear, hourStr, minuteStr, secondsStr, rest] = iosMatch
+    const firstNum = Number(firstNumStr)
+    const secondNum = Number(secondNumStr)
+    const hour = Number(hourStr)
+    const minute = Number(minuteStr)
+    const seconds = secondsStr ? Number(secondsStr) : 0
+
+    let adjustedHour = hour
+
+    if (adjustedHour < 0 || adjustedHour > 23 || minute < 0 || minute > 59 || seconds < 0 || seconds > 59) {
+      return null
+    }
+
+    const year = rawYear.length === 2 ? 2000 + Number(rawYear) : Number(rawYear)
+
+    let month: number
+    let day: number
+    if (swapDayMonth) {
+      month = firstNum
+      day = secondNum
+    } else {
+      day = firstNum
+      month = secondNum
+    }
+
+    if (!isValidMonthDay(year, month, day)) return null
+
+    return {
+      year,
+      month,
+      day,
+      hour: adjustedHour,
+      minute,
+      rest: rest ?? '',
+    }
   }
 
-  const year = rawYear.length === 2 ? 2000 + Number(rawYear) : Number(rawYear)
-
-  let month: number
-  let day: number
-  if (swapDayMonth) {
-    // line is mm/dd: first number is month, second is day
-    month = firstNum
-    day = secondNum
-  } else {
-    // line is dd/mm: first number is day, second is month
-    day = firstNum
-    month = secondNum
-  }
-
-  if (!isValidMonthDay(year, month, day)) return null
-
-  return {
-    year,
-    month,
-    day,
-    hour: adjustedHour,
-    minute,
-    rest: m[m.length - 1],
-  }
+  return null
 }
 
 export function parseChat(raw: string): ParsedChat {
@@ -202,7 +237,7 @@ export function parseChat(raw: string): ParsedChat {
 
   // Pasted plain text: when fewer than 3 lines had a valid timestamp,
   // build one message per non-empty paragraph using the pasted-text author.
-  if (validTimestampCount < 3) {
+  if (validTimestampCount === 0) {
     const paragraphs = normalized
       .split(/\n\s*\n/)
       .map((p) => p.trim())

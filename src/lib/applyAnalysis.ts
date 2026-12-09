@@ -158,25 +158,36 @@ export function planApply(a: Analysis, ctx: ApplyContext, selected: Set<string>,
 
   const has = (kind: SuggestionKind, index: number) => selected.has(`${kind}:${index}`)
 
+  let currentDish = ctx.partner.favorite_dish?.trim() ?? ''
+  let currentFlowers = ctx.partner.favorite_flowers?.trim() ?? ''
+  let currentNotes = ctx.partner.notes?.trim() ?? ''
+
   a.preferences.forEach((pref, index) => {
     if (!has('preference', index)) return
     if (isDuplicatePreference(pref, ctx.partner)) return
 
     if (pref.category === 'cibo') {
-      const existing = ctx.partner.favorite_dish?.trim()
-      partnerPatch.favorite_dish = existing ? `${existing}, ${pref.text}` : pref.text
+      currentDish = currentDish ? `${currentDish}, ${pref.text}` : pref.text
     } else if (pref.category === 'fiori') {
-      const existing = ctx.partner.favorite_flowers?.trim()
-      partnerPatch.favorite_flowers = existing ? `${existing}, ${pref.text}` : pref.text
+      currentFlowers = currentFlowers ? `${currentFlowers}, ${pref.text}` : pref.text
     } else {
       const label = preferenceLineLabel(pref.category)
       if (label) {
         const line = `${label}: ${pref.text}`
-        const existingNote = ctx.partner.notes?.trim()
-        partnerPatch.notes = existingNote ? `${existingNote.replace(/\n$/, '')}\n${line}` : line
+        currentNotes = currentNotes ? `${currentNotes.replace(/\n$/, '')}\n${line}` : line
       }
     }
   })
+
+  if (currentDish && currentDish !== (ctx.partner.favorite_dish?.trim() ?? '')) {
+    partnerPatch.favorite_dish = currentDish
+  }
+  if (currentFlowers && currentFlowers !== (ctx.partner.favorite_flowers?.trim() ?? '')) {
+    partnerPatch.favorite_flowers = currentFlowers
+  }
+  if (currentNotes && currentNotes !== (ctx.partner.notes?.trim() ?? '')) {
+    partnerPatch.notes = currentNotes
+  }
 
   a.wishlist.forEach((wish, index) => {
     if (!has('wish', index)) return
