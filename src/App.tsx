@@ -24,7 +24,6 @@ import ImportChatPage from './pages/ImportChat'
 import Onboarding from './pages/Onboarding'
 import InboxPage from './pages/Inbox'
 import ConnectPage from './pages/Connect'
-import ConnectPage from './pages/Connect'
 
 function LoadingScreen() {
   return (
