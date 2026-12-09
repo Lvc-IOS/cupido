@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Partner } from '../types'
 import { useData } from '../state/data'
-import { inputClass, textareaClass, Button, Card, Spinner, EmptyState } from '../ui'
+import { textareaClass, Button, Card, Spinner, EmptyState } from '../ui'
 import { getStatus, suggest } from '../lib/apologize'
 
 function formatDate(iso: string): string {

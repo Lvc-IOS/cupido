@@ -8,7 +8,7 @@ import { formatRelativeDays } from '../lib/dates'
 import { buildReminders } from '../lib/reminders'
 import { isDateNear, topWishlist } from '../lib/suggest'
 import { logFlowers } from '../lib/actions'
-import { BellIcon, HeartIcon, FlowerIcon, MapPinIcon } from '../icons'
+import { HeartIcon, FlowerIcon, MapPinIcon } from '../icons'
 
 const dateFmtShort = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' })
 const dateFmtLong = new Intl.DateTimeFormat('it-IT', {
