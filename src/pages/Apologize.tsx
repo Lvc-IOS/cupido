@@ -13,7 +13,7 @@ function formatDate(iso: string): string {
 }
 
 export default function ApologizePage({ partner }: { partner: Partner }) {
-  const { data, add, remove } = useData()
+  const { data, add, del } = useData()
   const [status, setStatus] = useState<boolean | null>(null)
   const [situation, setSituation] = useState('')
   const [suggestion, setSuggestion] = useState<string | null>(null)
@@ -128,7 +128,7 @@ export default function ApologizePage({ partner }: { partner: Partner }) {
                       variant="danger"
                       size="sm"
                       className="mt-3"
-                      onClick={() => void remove('apologies', entry.id)}
+                      onClick={() => void del('apologies', entry.id)}
                     >
                       Elimina
                     </Button>
