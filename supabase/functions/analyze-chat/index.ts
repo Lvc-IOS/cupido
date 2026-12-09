@@ -131,6 +131,77 @@ Deno.serve(async (req) => {
     return json({ enabled: typeof key === 'string' && key.trim().length > 0 });
   }
 
+  if (action === 'quick') {
+    const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
+    if (typeof apiKey !== 'string' || apiKey.trim().length === 0) {
+      return json({ error: 'not_configured' }, 503);
+    }
+
+    const text = typeof body.text === 'string' ? body.text.trim() : '';
+    if (!text) {
+      return json({ error: 'text_required' }, 400);
+    }
+    if (text.length > 300) {
+      return json({ error: 'text_too_long' }, 400);
+    }
+
+    const partnerName = typeof body.partnerName === 'string' ? body.partnerName.trim().slice(0, 80) : '';
+
+    const systemPrompt =
+      'Sei un assistente che analizza una breve nota in italiano. ' +
+      'Estrai al massimo una preferenza, un desiderio, una data, una persona o un luogo. ' +
+      'Usa lo stesso formato JSON di analyze. Non inventare nulla.';
+
+    const userMessage = `Testo: ${text}` + (partnerName ? `\n\nNome partner: ${partnerName}` : '');
+
+    try {
+      const upstream = await fetch('https://api.deepseek.com/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: Deno.env.get('DEEPSEEK_MODEL') ?? 'deepseek-chat',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userMessage },
+          ],
+          temperature: 0,
+          max_tokens: 2000,
+          response_format: { type: 'json_object' },
+        }),
+      });
+
+      if (!upstream.ok) {
+        return json({ error: 'upstream' }, 502);
+      }
+
+      const upstreamJson = await upstream.json();
+      const content = upstreamJson?.choices?.[0]?.message?.content;
+      if (typeof content !== 'string') {
+        return json({ error: 'upstream' }, 502);
+      }
+
+      const parsed = JSON.parse(content);
+      const analysis = shapeValidate(parsed);
+
+      // Ensure evidence is always the original text for quick-add.
+      const setEvidence = (obj: Record<string, unknown>) => {
+        if ('evidence' in obj) obj.evidence = text;
+      };
+      for (const p of analysis.preferences) setEvidence(p as unknown as Record<string, unknown>);
+      for (const w of analysis.wishlist) setEvidence(w as unknown as Record<string, unknown>);
+      for (const d of analysis.dates) setEvidence(d as unknown as Record<string, unknown>);
+      for (const p of analysis.people) setEvidence(p as unknown as Record<string, unknown>);
+      for (const p of analysis.places) setEvidence(p as unknown as Record<string, unknown>);
+
+      return json({ analysis });
+    } catch {
+      return json({ error: 'upstream' }, 502);
+    }
+  }
+
   if (action !== 'analyze') {
     return json({ error: 'invalid_action' }, 400);
   }

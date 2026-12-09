@@ -10,6 +10,7 @@ import { isDateNear, topWishlist } from '../lib/suggest'
 import { kindLabel } from '../lib/labels'
 import { logFlowers } from '../lib/actions'
 import { HeartIcon, FlowerIcon, MapPinIcon, ChevronLeftIcon } from '../icons'
+import { QuickAdd } from '../components/QuickAdd'
 
 const dateFmtShort = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' })
 const dateFmtLong = new Intl.DateTimeFormat('it-IT', {
@@ -112,6 +113,8 @@ export default function DashboardPage() {
           <p className="text-sm text-muted">{formatLongToday(today)}</p>
         </header>
 
+
+        <QuickAdd partner={null} />
 
         <Card>
           <h2 className="font-display text-xl text-ink">Prossime date</h2>
@@ -219,6 +222,8 @@ export default function DashboardPage() {
         <h1 className="font-display text-3xl leading-tight text-ink">Oggi</h1>
         <p className="text-sm text-muted">{formatLongToday(today)}</p>
       </header>
+
+      <QuickAdd partner={partner} />
 
       {nearDate && (
         <div className="rounded-2xl bg-accent-soft p-4 text-accent">
