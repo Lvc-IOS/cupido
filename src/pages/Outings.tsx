@@ -8,6 +8,7 @@ import { pickDateNight } from '../lib/suggest'
 import { LinkChip, PlaceRow } from '../components/PlaceRow'
 import { PlaceForm } from '../components/PlaceForm'
 import { OutingForm } from '../components/OutingForm'
+import { ConfirmButton } from '../components/ConfirmButton'
 
 function formatDay(iso: string): string {
   return parseISO(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
@@ -210,7 +211,9 @@ export default function OutingsPage({ partner }: { partner: Partner }) {
                     }
                     onRestore={(p) =>
                       void run(
-                        () => edit('places', p.id, { visited_at: null }),
+                        async () => {
+                          await edit('places', p.id, { visited_at: null })
+                        },
                         'Non riesco a rimettere in lista il luogo.',
                       )
                     }
