@@ -35,11 +35,6 @@ function dateKey(month: number, day: number): string {
   return `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-function compareMonthDay(a: { month: number; day: number }, b: { month: number; day: number }): number {
-  const ka = dateKey(a.month, a.day)
-  const kb = dateKey(b.month, b.day)
-  return ka.localeCompare(kb)
-}
 
 export function nextOccurrence(dateISO: string, todayISO: string): string {
   const target = parseISO(dateISO)

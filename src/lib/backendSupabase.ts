@@ -18,7 +18,9 @@ export const supabaseBackend: Backend = {
   },
 
   async insert<T extends TableName>(table: T, row: NewRow<TableMap[T]>): Promise<TableMap[T]> {
-    const { data, error } = await getSupabase().from(table).insert(row).select().single()
+    // Il client tipizzato di Supabase non riesce a inferire `TableMap[T]` quando
+    // `table` è generico: cast ristretto al confine con il client.
+    const { data, error } = await getSupabase().from(table).insert(row as never).select().single()
     if (error) throw new Error(error.message)
     return data as TableMap[T]
   },
@@ -30,7 +32,8 @@ export const supabaseBackend: Backend = {
   ): Promise<TableMap[T]> {
     const { data, error } = await getSupabase()
       .from(table)
-      .update(patch)
+      // Stesso limite di inferenza generica del client: cast ristretto al confine.
+      .update(patch as never)
       .eq('id', id)
       .select()
       .single()

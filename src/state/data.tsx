@@ -118,7 +118,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       await backend.remove(table, id)
       setData((prev) => {
         const next = { ...prev }
-        next[table] = (prev[table] as { id: string }[]).filter((row) => row.id !== id) as Data[typeof table]
+        // `next[table]` richiede l'intersezione di tutti gli array, il filtro
+        // restituisce l'unione: cast ristretto al confine.
+        next[table] = (prev[table] as { id: string }[]).filter((row) => row.id !== id) as never
         if (table === 'partners') {
           const childTables: Exclude<TableName, 'partners'>[] = [
             'important_dates',
@@ -131,7 +133,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
           ]
           for (const childTable of childTables) {
             const rows = prev[childTable] as { partner_id: string }[]
-            next[childTable] = rows.filter((row) => row.partner_id !== id) as Data[typeof childTable]
+            next[childTable] = rows.filter((row) => row.partner_id !== id) as never
           }
         }
         return next

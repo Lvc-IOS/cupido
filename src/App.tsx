@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes, Link, useNavigate } from 'react-router-dom'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { AuthProvider, useAuth } from './state/auth'
 import { DataProvider, useData } from './state/data'
 import { PartnerProvider, usePartner } from './state/partner'
@@ -42,7 +42,7 @@ function ErrorScreen({ error, onRetry }: { error: string; onRetry: () => void })
 
 function Header() {
   const { data } = useData()
-  const { selection, current, select } = usePartner()
+  const { selection } = usePartner()
   const navigate = useNavigate()
   const today = todayISO()
   const reminders = useMemo(() => {
@@ -141,7 +141,7 @@ function OnboardingCard() {
 
 function Shell() {
   const { status } = useAuth()
-  const { data, loading, error, reload } = useData()
+  const { loading, error, reload } = useData()
   const { activePartners } = usePartner()
 
   if (status === 'loading') return <LoadingScreen />

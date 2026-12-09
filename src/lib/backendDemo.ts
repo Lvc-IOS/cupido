@@ -52,7 +52,9 @@ class DemoBackend implements Backend {
   }
 
   async remove(table: TableName, id: string): Promise<void> {
-    this.data[table] = this.data[table].filter((row) => row.id !== id) as Data[typeof table]
+    // Con una `table` non generica il target di assegnazione è l'intersezione di
+    // tutti gli array, mentre `.filter` restituisce l'unione: cast al confine.
+    this.data[table] = this.data[table].filter((row) => row.id !== id) as never
   }
 }
 

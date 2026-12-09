@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../state/auth'
 import { useData } from '../state/data'
 import { usePartner } from '../state/partner'
 import { Button, Field, Sheet, inputClass } from '../ui'
 import { PencilIcon, ChevronDownIcon, PlusIcon } from '../icons'
-import { applyTheme, getTheme, setTheme, type ThemeChoice } from '../theme'
+import { getTheme, setTheme, type ThemeChoice } from '../theme'
 
 export function PartnerSwitcher() {
   const { activePartners, archivedPartners, selection, current, select, archive, unarchive, create } =
