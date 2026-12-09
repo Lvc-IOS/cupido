@@ -5,7 +5,7 @@ import { loadSession, updateLink } from '../db'
 import { createGramClient } from './client'
 
 vi.mock('../pipeline', () => ({
-  analyzeMessages: vi.fn(async () => 3),
+  analyzeMessages: vi.fn(async () => ({ added: 3 })),
 }))
 
 vi.mock('../db', () => ({
@@ -34,7 +34,7 @@ describe('syncTelegramLink', () => {
       disconnect: vi.fn(async () => {}),
     }
     ;(createGramClient as any).mockReturnValue(fakeClient)
-    ;(analyzeMessages as any).mockResolvedValue(5)
+    ;(analyzeMessages as any).mockResolvedValue({ added: 5 })
 
     const result = await syncTelegramLink(
       'user1',

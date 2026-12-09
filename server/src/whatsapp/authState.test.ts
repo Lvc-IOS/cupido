@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useEncryptedAuthState } from './authState'
 import { loadSession, saveSession } from '../db'
+import { BufferJSON } from '@whiskeysockets/baileys'
 
 vi.mock('../db', () => ({
   loadSession: vi.fn(),
@@ -14,20 +15,6 @@ beforeEach(() => {
   mockedLoad.mockReset()
   mockedSave.mockReset()
 })
-
-function reviver(_key: string, value: unknown): unknown {
-  if (
-    value &&
-    typeof value === 'object' &&
-    'type' in value &&
-    (value as { type?: string }).type === 'Buffer' &&
-    'data' in value &&
-    Array.isArray((value as { data?: unknown }).data)
-  ) {
-    return Buffer.from((value as { data: number[] }).data)
-  }
-  return value
-}
 
 describe('useEncryptedAuthState', () => {
   it('persists Buffer values using BufferJSON', async () => {
@@ -52,7 +39,7 @@ describe('useEncryptedAuthState', () => {
 
     const [, , callArgs] = mockedSave.mock.calls[0]
     const blob = (callArgs as { blob: string }).blob
-    const parsed = JSON.parse(blob, reviver) as {
+    const parsed = JSON.parse(blob, BufferJSON.reviver) as {
       keys?: Record<string, Record<string, unknown>>
     }
     const restored = parsed.keys?.['my-type']?.['id1']
