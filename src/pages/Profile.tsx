@@ -18,6 +18,7 @@ import { PreferencesForm } from '../components/PreferencesForm'
 import { kindLabel } from '../lib/labels'
 
 const LINKS = [
+  { to: '/novita', label: 'Novità' },
   { to: '/promemoria', label: 'Promemoria' },
   { to: '/importa', label: 'Importa chat' },
   { to: '/scusa', label: 'Fare pace' },

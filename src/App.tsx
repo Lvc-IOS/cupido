@@ -7,10 +7,11 @@ import { PartnerSwitcher } from './components/PartnerSwitcher'
 import { PartnerTabs } from './components/PartnerTabs'
 import { RequirePartner } from './components/RequirePartner'
 import { Button, Card, Spinner } from './ui'
-import { BellIcon, HeartIcon, MapPinIcon, UsersIcon, GiftIcon, HomeIcon } from './icons'
+import { BellIcon, HeartIcon, MapPinIcon, InboxIcon, GiftIcon, HomeIcon } from './icons'
 import { buildReminders } from './lib/reminders'
 import { todayISO } from './lib/dates'
 import { isDemo } from './lib/supabase'
+import { pendingCount } from './lib/inbox'
 import LoginPage from './pages/Login'
 import PartnerHome, { OverviewHome } from './pages/PartnerHome'
 import WishlistPage from './pages/Wishlist'
@@ -21,6 +22,7 @@ import RemindersPage from './pages/Reminders'
 import ApologizePage from './pages/Apologize'
 import ImportChatPage from './pages/ImportChat'
 import Onboarding from './pages/Onboarding'
+import InboxPage from './pages/Inbox'
 
 function LoadingScreen() {
   return (
@@ -75,14 +77,19 @@ function Header() {
 }
 
 function BottomTabs() {
-  const { selection } = usePartner()
+  const { selection, activePartners } = usePartner()
+  const { data } = useData()
   const homePath = selection === 'all' ? '/' : `/p/${selection}`
+
+  const activeIds = useMemo(() => new Set(activePartners.map((p) => p.id)), [activePartners])
+  const pending = pendingCount(data.suggestions, activeIds)
+  const pendingBadge = pending > 0 ? (pending > 9 ? '9+' : String(pending)) : undefined
 
   const tabs = [
     { to: homePath, label: 'Oggi', icon: HomeIcon },
+    { to: '/novita', label: 'Novità', icon: InboxIcon, badge: pendingBadge },
     { to: '/regali', label: 'Regali', icon: GiftIcon },
     { to: '/uscite', label: 'Uscite', icon: MapPinIcon },
-    { to: '/persone', label: 'Persone', icon: UsersIcon },
     { to: '/profilo', label: 'Lei', icon: HeartIcon },
   ]
 
@@ -102,7 +109,14 @@ function BottomTabs() {
                 }`
               }
             >
-              <Icon className="h-6 w-6" />
+              <span className="relative">
+                <Icon className="h-6 w-6" />
+                {tab.badge ? (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-ink">
+                    {tab.badge}
+                  </span>
+                ) : null}
+              </span>
               <span>{tab.label}</span>
             </NavLink>
           )
@@ -184,6 +198,7 @@ function Shell() {
               </RequirePartner>
             }
           />
+          <Route path="/novita" element={<InboxPage />} />
         </Routes>
       </main>
       <BottomTabs />

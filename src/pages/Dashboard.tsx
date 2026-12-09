@@ -9,6 +9,7 @@ import { buildReminders } from '../lib/reminders'
 import { isDateNear, topWishlist } from '../lib/suggest'
 import { kindLabel } from '../lib/labels'
 import { logFlowers } from '../lib/actions'
+import { pendingCount } from '../lib/inbox'
 import { HeartIcon, FlowerIcon, MapPinIcon, ChevronLeftIcon } from '../icons'
 import { QuickAdd } from '../components/QuickAdd'
 
@@ -44,6 +45,7 @@ export default function DashboardPage() {
 
   const activeIds = new Set(activePartners.map((p) => p.id))
   const partnersById = new Map(activePartners.map((p) => [p.id, p]))
+  const pendingCountAll = pendingCount(data.suggestions, activeIds)
 
   const nextGlobalDates = useMemo(() => {
     if (data.important_dates.length === 0) return []
@@ -113,6 +115,14 @@ export default function DashboardPage() {
           <p className="text-sm text-muted">{formatLongToday(today)}</p>
         </header>
 
+        {pendingCountAll > 0 && (
+          <Link
+            to="/novita"
+            className="block rounded-2xl border border-accent-soft bg-accent-soft px-4 py-3 text-accent"
+          >
+            {pendingCountAll} novità da vedere
+          </Link>
+        )}
 
         <QuickAdd partner={null} />
 
@@ -222,6 +232,15 @@ export default function DashboardPage() {
         <h1 className="font-display text-3xl leading-tight text-ink">Oggi</h1>
         <p className="text-sm text-muted">{formatLongToday(today)}</p>
       </header>
+
+      {pendingCountAll > 0 && (
+        <Link
+          to="/novita"
+          className="block rounded-2xl border border-accent-soft bg-accent-soft px-4 py-3 text-accent"
+        >
+          {pendingCountAll} novità da vedere
+        </Link>
+      )}
 
       <QuickAdd partner={partner} />
 
