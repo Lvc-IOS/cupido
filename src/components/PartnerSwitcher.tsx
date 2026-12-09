@@ -6,10 +6,12 @@ import { usePartner } from '../state/partner'
 import { Button, Field, Sheet, inputClass } from '../ui'
 import { PencilIcon, ChevronDownIcon, PlusIcon } from '../icons'
 import { getTheme, setTheme, type ThemeChoice } from '../theme'
+import { useGoToPartner } from '../lib/nav'
 
 export function PartnerSwitcher() {
   const { activePartners, archivedPartners, selection, current, select, archive, unarchive, create } =
     usePartner()
+  const goToPartner = useGoToPartner()
   const { email, signOut } = useAuth()
   const { edit } = useData()
   const [open, setOpen] = useState(false)
@@ -74,7 +76,7 @@ export function PartnerSwitcher() {
           <button
             type="button"
             onClick={() => {
-              select('all')
+              goToPartner('all')
               setOpen(false)
             }}
             className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left ${
@@ -90,7 +92,7 @@ export function PartnerSwitcher() {
             <button
               type="button"
               onClick={() => {
-                select(p.id)
+                goToPartner(p.id)
                 setOpen(false)
               }}
               className={`flex-1 rounded-xl px-4 py-3 text-left ${

@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './state/auth'
 import { DataProvider, useData } from './state/data'
 import { PartnerProvider, usePartner } from './state/partner'
 import { PartnerSwitcher } from './components/PartnerSwitcher'
+import { PartnerTabs } from './components/PartnerTabs'
 import { RequirePartner } from './components/RequirePartner'
 import { Button, Card, Spinner } from './ui'
 import { BellIcon, HeartIcon, MapPinIcon, UsersIcon, GiftIcon, HomeIcon } from './icons'
@@ -12,6 +13,7 @@ import { todayISO } from './lib/dates'
 import { isDemo } from './lib/supabase'
 import LoginPage from './pages/Login'
 import DashboardPage from './pages/Dashboard'
+import { PartnerHome, OverviewHome } from './pages/PartnerHome'
 import WishlistPage from './pages/Wishlist'
 import OutingsPage from './pages/Outings'
 import PeoplePage from './pages/People'
@@ -52,7 +54,7 @@ function Header() {
   }, [data, selection, today])
 
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-paper/80 px-4 py-3 pt-safe backdrop-blur">
+    <header className="flex items-center justify-between gap-3 px-4 py-3 pt-safe">
       <PartnerSwitcher />
       <button
         type="button"
@@ -72,8 +74,11 @@ function Header() {
 }
 
 function BottomTabs() {
+  const { selection } = usePartner()
+  const homePath = selection === 'all' ? '/' : `/p/${selection}`
+
   const tabs = [
-    { to: '/', label: 'Oggi', icon: HomeIcon },
+    { to: homePath, label: 'Oggi', icon: HomeIcon },
     { to: '/regali', label: 'Regali', icon: GiftIcon },
     { to: '/uscite', label: 'Uscite', icon: MapPinIcon },
     { to: '/persone', label: 'Persone', icon: UsersIcon },
@@ -153,15 +158,19 @@ function Shell() {
 
   return (
     <div className="pb-28">
-      <Header />
-      {isDemo ? (
-        <div className="bg-accent-soft px-4 py-1.5 text-center text-xs text-muted">
-          Dati di esempio — modalità demo, nulla viene salvato
-        </div>
-      ) : null}
+      <div className="sticky top-0 z-20 border-b border-line bg-paper/80 backdrop-blur">
+        <Header />
+        {isDemo ? (
+          <div className="bg-accent-soft px-4 py-1.5 text-center text-xs text-muted">
+            Dati di esempio — modalità demo, nulla viene salvato
+          </div>
+        ) : null}
+        <PartnerTabs />
+      </div>
       <main className="mx-auto max-w-lg px-4 py-6">
         <Routes>
-          <Route path="/" element={<DashboardPage />} />
+          <Route path="/" element={<OverviewHome />} />
+          <Route path="/p/:id" element={<PartnerHome />} />
           <Route
             path="/regali"
             element={

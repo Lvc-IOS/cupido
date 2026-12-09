@@ -59,17 +59,23 @@ export function PartnerProvider({ children }: { children: ReactNode }) {
     const stored = readStoredSelection()
     if (stored && stored !== 'all') {
       const exists = activePartners.some((p) => p.id === stored)
-      if (exists) {
+      if (exists && selection !== stored) {
         setSelection(stored)
         return
       }
     }
+
+    const currentIsValid =
+      selection === 'all' || activePartners.some((p) => p.id === selection)
+
+    if (currentIsValid) return
+
     if (activePartners.length > 1) {
       setSelection('all')
     } else if (activePartners.length === 1) {
       setSelection(activePartners[0].id)
     }
-  }, [activePartners])
+  }, [activePartners, selection])
 
   const select = (id: string | 'all') => {
     setSelection(id)

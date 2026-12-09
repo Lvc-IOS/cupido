@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useData } from '../state/data'
 import { usePartner } from '../state/partner'
 import { Button, Card, EmptyState } from '../ui'
@@ -9,7 +9,7 @@ import { buildReminders } from '../lib/reminders'
 import { isDateNear, topWishlist } from '../lib/suggest'
 import { kindLabel } from '../lib/labels'
 import { logFlowers } from '../lib/actions'
-import { HeartIcon, FlowerIcon, MapPinIcon } from '../icons'
+import { HeartIcon, FlowerIcon, MapPinIcon, ChevronLeftIcon } from '../icons'
 
 const dateFmtShort = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' })
 const dateFmtLong = new Intl.DateTimeFormat('it-IT', {
@@ -36,6 +36,7 @@ function formatPastDays(days: number): string {
 export default function DashboardPage() {
   const { data, add } = useData()
   const { selection, select, activePartners } = usePartner()
+  const navigate = useNavigate()
   const today = todayISO()
 
   const partner = selection === 'all' ? null : activePartners.find((p) => p.id === selection)
@@ -111,29 +112,6 @@ export default function DashboardPage() {
           <p className="text-sm text-muted">{formatLongToday(today)}</p>
         </header>
 
-        <div className="flex gap-2 overflow-x-auto pb-2">
-          <button
-            type="button"
-            onClick={() => select('all')}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${
-              selection === 'all' ? 'bg-accent text-accent-ink' : 'bg-card text-ink border border-line'
-            }`}
-          >
-            Panoramica
-          </button>
-          {activePartners.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => select(p.id)}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${
-                selection === p.id ? 'bg-accent text-accent-ink' : 'bg-card text-ink border border-line'
-              }`}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
 
         <Card>
           <h2 className="font-display text-xl text-ink">Prossime date</h2>
@@ -164,7 +142,7 @@ export default function DashboardPage() {
             <button
               key={p.id}
               type="button"
-              onClick={() => select(p.id)}
+              onClick={() => navigate(`/p/${p.id}`)}
               className="block w-full rounded-2xl border border-line bg-card p-4 text-left"
             >
               <div className="flex items-center justify-between">
@@ -228,6 +206,15 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      {activePartners.length >= 2 ? (
+        <Link
+          to="/"
+          className="flex min-h-11 items-center gap-1 text-sm font-medium text-accent hover:underline"
+        >
+          <ChevronLeftIcon className="h-5 w-5" />
+          Panoramica
+        </Link>
+      ) : null}
       <header>
         <h1 className="font-display text-3xl leading-tight text-ink">Oggi</h1>
         <p className="text-sm text-muted">{formatLongToday(today)}</p>
