@@ -103,17 +103,17 @@ export function validateAnalysis(input: unknown): Analysis {
   const summary = safeString(obj.summary, 400) ?? undefined
 
   const preferenceList = Array.isArray(obj.preferences) ? obj.preferences : []
-  const preferences: AnalysisPreference[] = preferenceList
-    .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
-    .map((item) => {
-      const category = item.category
-      const text = safeString(item.text, 120)
-      const evidence = safeString(item.evidence, 220)
-      if (!validCategory(category) || !text || !evidence) return null
-      return { category, text, evidence }
-    })
-    .filter((x): x is AnalysisPreference => x !== null)
-    .slice(0, 20)
+  const preferences: AnalysisPreference[] = []
+  for (const rawItem of preferenceList) {
+    if (preferences.length >= 20) break
+    if (typeof rawItem !== 'object' || rawItem === null) continue
+    const item = rawItem as Record<string, unknown>
+    const category = item.category
+    const text = safeString(item.text, 120)
+    const evidence = safeString(item.evidence, 220)
+    if (!validCategory(category) || !text || !evidence) continue
+    preferences.push({ category, text, evidence })
+  }
 
   const wishList = Array.isArray(obj.wishlist) ? obj.wishlist : []
   const wishlist: AnalysisWish[] = wishList
@@ -129,18 +129,18 @@ export function validateAnalysis(input: unknown): Analysis {
     .slice(0, 20)
 
   const dateList = Array.isArray(obj.dates) ? obj.dates : []
-  const dates: AnalysisDate[] = dateList
-    .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
-    .map((item) => {
-      const kind = item.kind
-      const label = safeString(item.label, 120)
-      const date = safeString(item.date, 20)
-      const evidence = safeString(item.evidence, 220)
-      if (!validKind(kind) || !label || !date || !evidence || !isValidDateString(date)) return null
-      return { kind, label, date, evidence }
-    })
-    .filter((x): x is AnalysisDate => x !== null)
-    .slice(0, 20)
+  const dates: AnalysisDate[] = []
+  for (const rawItem of dateList) {
+    if (dates.length >= 20) break
+    if (typeof rawItem !== 'object' || rawItem === null) continue
+    const item = rawItem as Record<string, unknown>
+    const kind = item.kind
+    const label = safeString(item.label, 120)
+    const date = safeString(item.date, 20)
+    const evidence = safeString(item.evidence, 220)
+    if (!validKind(kind) || !label || !date || !evidence || !isValidDateString(date)) continue
+    dates.push({ kind, label, date, evidence })
+  }
 
   const personList = Array.isArray(obj.people) ? obj.people : []
   const people: AnalysisPerson[] = personList

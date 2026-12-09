@@ -216,7 +216,7 @@ export function planApply(a: Analysis, ctx: ApplyContext, selected: Set<string>,
     dateKeys.add(key)
     dates.push({
       partner_id: ctx.partner.id,
-      kind: date.kind,
+      kind: date.kind as 'birthday' | 'anniversary' | 'custom',
       label: date.label,
       date: full,
     })

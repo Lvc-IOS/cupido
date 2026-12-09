@@ -186,6 +186,12 @@ export function parseChat(raw: string): ParsedChat {
   for (const line of lines) {
     const info = extractTimestamp(line, swapDayMonth)
     if (!info) {
+      const trimmed = line.trim()
+      // Skip system notices (e.g., end-to-end encryption lines).
+      if (trimmed && /crittografia end-to-end/i.test(trimmed)) {
+        skippedLines += 1
+        continue
+      }
       // continuation line; attach to the previous message if one exists
       if (previousIndex !== null && previousIndex < messages.length) {
         const prev = messages[previousIndex]
