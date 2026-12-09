@@ -15,10 +15,16 @@ Cupido è un **relationship copilot**: un promemoria intelligente per le relazio
 - **Persone vicine**: familiari e amici, con compleanno e note.
 - **"Fare pace"**: suggerimento di scuse generato da DeepSeek a partire da una breve descrizione della situazione (opzionale).
 - **Promemoria in-app**: gli elementi in scadenza sono evidenziati in dashboard.
+- **Importa chat** (`/importa`): carichi l'export `.txt` di WhatsApp (Android `gg/mm/aa, hh:mm - Nome: msg` e iOS `[gg/mm/aa, hh:mm:ss] Nome: msg`) o incolli del testo. La chat viene letta nel browser, ridotta e divisa in blocchi, poi analizzata dalla Edge Function `analyze-chat` (DeepSeek, solo lato server). La persona viene riconosciuta dal nome del file ("Chat WhatsApp con Giulia.txt") o dai partecipanti; se è chiaro l'analisi parte da sola. Quando il riconoscimento non è chiaro ti chiede quale persona, e puoi crearne una nuova in un solo passaggio.
+- **Novità** (`/novita`): tutte le proposte (da import, Telegram, WhatsApp) finiscono in un'unica casella. Ogni scheda mostra la persona, il tipo, la citazione di prova «…» e due tasti: **Accetta** e **Scarta** (su telefono anche con lo swipe: destra accetta, sinistra scarta), più **Accetta tutto**. Un badge sulla tab conta le novità in attesa. Le proposte scartate non ricompaiono.
+- **Aggiunta rapida**: un solo campo ("vuole le Nike 38", "compleanno 18 dic") viene interpretato e messo nella tabella giusta. Con DeepSeek disponibile usa l'LLM, in demo usa regole semplici. Mostra un'anteprima, salva e permette di annullare.
+- **Collega** (`/collega`): collega Telegram (API ufficiale) e, solo come prototipo privato, WhatsApp tramite il server in `server/`.
+- **Onboarding** (`/onboarding`): al massimo 3 schermate: nome, importa o collega, prime novità.
+- **Condivisione da Android**: Cupido è un *Web Share Target*, quindi da WhatsApp → Esporta chat → Condividi → Cupido la chat arriva direttamente all'import. Su iPhone non è supportato: la pagina mostra una guida in 3 passi.
 
 ## Fuori ambito
 
-- **Nessuna lettura dei messaggi**: Cupido non accede a chat, SMS, email o social network.
+- **Nessuna lettura automatica dei messaggi di default**: l'import di una chat parte sempre da un file o da un testo che incolli tu. I connettori Telegram e WhatsApp (vedi sotto) sono opzionali e leggono solo la chat che colleghi.
 - **Nessun ordine o acquisto automatico**: i link della wishlist sono solo riferimenti.
 - Nessuna geolocalizzazione e nessun tracciamento pubblicitario.
 
@@ -40,8 +46,10 @@ src/
   types.ts      tipi condivisi e schema delle tabelle
   ui.tsx        primitive UI (Button, Field, Sheet, …)
 supabase/
-  migrations/            schema del database e policy RLS
-  functions/apologize/   Edge Function per il suggerimento DeepSeek
+  migrations/               schema del database e policy RLS
+  functions/apologize/      Edge Function per il suggerimento DeepSeek
+  functions/analyze-chat/   Edge Function per l'analisi delle chat e l'aggiunta rapida
+server/                     servizio Node (connettori Telegram e WhatsApp), da eseguire su una VM
 ```
 
 ## Setup locale
@@ -84,6 +92,58 @@ supabase functions deploy apologize
 ```
 
 Se la chiave non è configurata, la funzione risponde `enabled: false` e l'interfaccia mostra lo stato disattivato, senza suggerimenti finti.
+
+## Analisi delle chat (Edge Function `analyze-chat`)
+
+```bash
+supabase secrets set DEEPSEEK_API_KEY=...     # la stessa chiave usata da "Fare pace"
+supabase functions deploy analyze-chat
+```
+
+- Azioni: `status` (dice se la chiave c'è), `analyze` (un blocco di trascrizione → JSON con preferenze, desideri, date, persone, luoghi e un breve riassunto del tono, ogni voce con una citazione di prova), `quick` (una riga dell'aggiunta rapida).
+- La risposta del modello usa `response_format: json_object` e viene **validata** sia nella funzione sia nel client (`validateAnalysis`): voci senza citazione, categorie sconosciute e date non valide vengono scartate.
+- **La chat originale non viene salvata**: resta in memoria nel browser e nel server solo per la durata dell'analisi. Si salvano solo le proposte che confermi tu; la citazione di prova viene cancellata quando accetti o scarti.
+- In modalità demo (`VITE_DEMO=1`) c'è una chat di esempio e un'analisi finta e deterministica, senza chiave.
+
+## Server dei connettori (`server/`)
+
+Un piccolo servizio Node (Fastify, TypeScript) che in futuro girerà sulla VM Oracle di Luca. **Non è ancora stato distribuito.** Alimenta la stessa pipeline di analisi dell'import (estrazione → DeepSeek → proposte nella casella **Novità**).
+
+- **Telegram**: API utente ufficiale MTProto (GramJS). Login da app: numero → codice → eventuale password 2FA. Scegli una chat privata per persona e il server legge gli ultimi N messaggi o quelli da una data.
+- **WhatsApp**: dispositivo collegato tramite Baileys, abbinamento con QR o codice mostrato nell'app. **Prototipo privato e non ufficiale**: è contro i termini di WhatsApp e c'è il rischio di ban del numero. È spento di default (`ENABLE_WHATSAPP=false`).
+- **Automatico dopo il collegamento**: una volta collegata una chat a una persona, il server analizza da solo i nuovi messaggi ogni notte (`NIGHTLY_HOUR`, ora di Roma), e su richiesta con il tasto **Aggiorna**. Il punto di avanzamento è salvato in `chat_links.cursor`, così non si rianalizza ciò che è già stato visto.
+- **Sicurezza**: ogni richiesta richiede il JWT Supabase dell'utente (verificato lato server) e tutto è filtrato per utente. Le sessioni dei connettori sono cifrate con **AES-256-GCM** (`SESSION_ENC_KEY`) nella tabella `connector_sessions`, che non ha policy RLS per i client (solo il service role). I messaggi esistono solo in memoria: non vengono mai scritti né loggati. **Scollega** elimina sessione e collegamenti. Gli endpoint di login hanno un limite di 5 richieste ogni 10 minuti, quelli di sincronizzazione 6 all'ora per utente.
+
+### Variabili d'ambiente (`server/.env`, vedi `server/.env.example`)
+
+| Variabile | A cosa serve |
+|---|---|
+| `PORT` | porta HTTP (default 8787) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | progetto Supabase; la service role resta solo sul server |
+| `SESSION_ENC_KEY` | chiave AES-256 in base64 di 32 byte: `openssl rand -base64 32` |
+| `DEEPSEEK_API_KEY` (`DEEPSEEK_MODEL` opzionale) | analisi delle chat |
+| `ALLOWED_ORIGINS` | origini del frontend separate da virgola (CORS) |
+| `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | da [my.telegram.org](https://my.telegram.org) → *API development tools* |
+| `ENABLE_WHATSAPP` | `true` abilita il prototipo WhatsApp (default `false`) |
+| `NIGHTLY_HOUR` | ora (Roma) dell'analisi notturna, default 3 |
+| `TRUST_PROXY` | `true` dietro un reverse proxy |
+
+### Avvio con Docker Compose sulla VM
+
+```bash
+cd server
+cp .env.example .env        # riempi i valori, non committare .env
+docker compose up -d --build
+curl http://127.0.0.1:8787/health
+```
+
+Il `Dockerfile` si costruisce dalla radice del repo perché riusa i moduli puri di `src/lib`. La porta è pubblicata solo su `127.0.0.1`: metti davanti un reverse proxy con HTTPS (Caddy o nginx) e aggiungi l'origine del frontend a `ALLOWED_ORIGINS`. Nel frontend imposta `VITE_SERVER_URL` all'URL HTTPS del server.
+
+Senza Docker: `cd server && npm install && npm run build && npm start`.
+
+### Nota legale
+
+Leggere in automatico i messaggi di una terza persona senza il suo consenso è un problema per il GDPR se il prodotto viene pubblicato. L'import manuale di una chat in cui sei coinvolto è la via più sicura; i connettori vanno usati solo in privato.
 
 ## Deploy del frontend
 
