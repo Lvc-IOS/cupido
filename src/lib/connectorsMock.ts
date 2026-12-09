@@ -152,7 +152,7 @@ function buildMockConnectorsApi(): ConnectorsApi {
     },
 
     async telegramSync(
-      partnerId: string,
+      _partnerId: string,
       _opts?: { limit?: number; sinceDate?: string },
     ): Promise<{ added: number }> {
       await delay()
@@ -169,7 +169,7 @@ function buildMockConnectorsApi(): ConnectorsApi {
 
     async whatsappConnect(
       mode: 'qr' | 'code',
-      phone?: string,
+      _phone?: string,
     ): Promise<{ state: string; qr?: string; pairingCode?: string }> {
       await delay()
       if (mode === 'qr') {
@@ -224,7 +224,7 @@ function buildMockConnectorsApi(): ConnectorsApi {
       })
     },
 
-    async whatsappSync(partnerId: string): Promise<{ added: number }> {
+    async whatsappSync(_partnerId: string): Promise<{ added: number }> {
       await delay()
       return { added: 3 }
     },

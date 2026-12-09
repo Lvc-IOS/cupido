@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { ConnectorError, italianMessage } from './connectors'
+import { italianMessage } from './connectors'
 import { getMockConnectorsApi } from './connectorsMock'
 
 describe('italianMessage', () => {
