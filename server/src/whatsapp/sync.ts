@@ -35,11 +35,11 @@ export async function syncWhatsappLink(
   }
 
   const mapped: ChatMessage[] = newMessages.map((msg: BufferedMsg) => ({
-    id: msg.id,
-    timestamp: msg.timestamp,
+    date: new Date(msg.timestamp).toISOString().slice(0, 10),
+    time: new Date(msg.timestamp).toISOString().slice(11, 16),
     author: msg.fromMe ? 'Io' : link.chat_label || chatJid,
-    body: msg.body,
-  })) as any
+    text: msg.body,
+  }))
 
   const { added } = await analyzeMessages(
     userId,
@@ -51,7 +51,7 @@ export async function syncWhatsappLink(
 
   const newestTimestamp = newMessages[newMessages.length - 1].timestamp
 
-  const remaining = buffered.filter((msg) => msg.timestamp <= newestTimestamp)
+  const remaining = buffered.filter((msg) => msg.timestamp > newestTimestamp)
   manager.buffer.set(chatJid, remaining)
 
   const { updateLink } = await import('../db')

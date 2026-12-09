@@ -41,12 +41,16 @@ export async function analyzeMessages(
   source: 'telegram' | 'whatsapp',
   deps: PipelineDeps = defaultDeps,
 ): Promise<{ added: number }> {
+  if (messages.length === 0) return { added: 0 }
+
   const ctx = await deps.db.loadApplyContext(userId, partnerId)
   const chunks = buildChunks(messages, {
     partnerAuthor,
     maxChars: 12000,
     maxChunks: 6,
   })
+
+  if (chunks.length === 0) return { added: 0 }
 
   const analyses: Analysis[] = []
   for (const chunk of chunks) {

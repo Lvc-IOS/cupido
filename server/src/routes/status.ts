@@ -48,8 +48,8 @@ export async function registerStatusRoutes(app: FastifyInstance): Promise<void> 
     async (req) => {
       const userId = req.userId as string
       const [telegram, whatsapp] = await Promise.all([
-        connectorData(userId, 'telegram', isTelegramEnabled),
-        connectorData(userId, 'whatsapp', isWhatsappEnabled),
+        connectorData(userId, 'telegram', isTelegramEnabled()),
+        connectorData(userId, 'whatsapp', isWhatsappEnabled()),
       ])
 
       return {

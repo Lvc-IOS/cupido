@@ -54,8 +54,8 @@ describe('syncWhatsappLink', () => {
       'user1',
       'p1',
       expect.arrayContaining([
-        expect.objectContaining({ id: 'm1', author: 'Io', body: 'ciao' }),
-        expect.objectContaining({ id: 'm2', author: 'Alice', body: 'come stai?' }),
+        expect.objectContaining({ author: 'Io', text: 'ciao' }),
+        expect.objectContaining({ author: 'Alice', text: 'come stai?' }),
       ]),
       'Alice',
       'whatsapp',

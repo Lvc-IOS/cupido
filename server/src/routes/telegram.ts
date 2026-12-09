@@ -39,7 +39,7 @@ function normalizePassword(raw: unknown): string | null {
 }
 
 async function requireEnabled(_req: FastifyRequest): Promise<boolean> {
-  return isTelegramEnabled
+  return isTelegramEnabled()
 }
 
 const syncLocks = new Set<string>()
@@ -66,7 +66,10 @@ function recordSyncAttempt(userId: string): void {
 export async function registerTelegramRoutes(app: FastifyInstance): Promise<void> {
   app.post(
     '/telegram/login/start',
-    { preHandler: requireUser },
+    {
+      preHandler: requireUser,
+      config: { rateLimit: { max: 5, timeWindow: '10 minutes' } },
+    },
     async (req, reply) => {
       if (!(await requireEnabled(req))) {
         return reply.status(503).send({ error: 'telegram_disabled' })
@@ -102,7 +105,10 @@ export async function registerTelegramRoutes(app: FastifyInstance): Promise<void
 
   app.post(
     '/telegram/login/code',
-    { preHandler: requireUser },
+    {
+      preHandler: requireUser,
+      config: { rateLimit: { max: 5, timeWindow: '10 minutes' } },
+    },
     async (req, reply) => {
       if (!(await requireEnabled(req))) {
         return reply.status(503).send({ error: 'telegram_disabled' })
@@ -132,7 +138,10 @@ export async function registerTelegramRoutes(app: FastifyInstance): Promise<void
 
   app.post(
     '/telegram/login/password',
-    { preHandler: requireUser },
+    {
+      preHandler: requireUser,
+      config: { rateLimit: { max: 5, timeWindow: '10 minutes' } },
+    },
     async (req, reply) => {
       if (!(await requireEnabled(req))) {
         return reply.status(503).send({ error: 'telegram_disabled' })

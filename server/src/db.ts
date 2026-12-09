@@ -215,7 +215,10 @@ export async function insertSuggestions(
     key: row.key,
   }))
 
-  const { error } = await supabaseAdmin.from('suggestions').insert(payloads)
+  const { error } = await supabaseAdmin.from('suggestions').upsert(payloads, {
+    onConflict: 'partner_id,key',
+    ignoreDuplicates: true,
+  })
   if (error) throw error
   return rows.length
 }

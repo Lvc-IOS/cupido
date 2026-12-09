@@ -133,7 +133,7 @@ export function createGramClient(sessionString = ''): TgClient {
       for (const dialog of dialogs) {
         const d = dialog as any
         const entity = d.entity
-        if (!entity || entity.bot) continue
+        if (!entity || entity.bot || entity.className !== 'User') continue
 
         const ref = String(entity.id)
         const label = [entity.firstName, entity.lastName]
@@ -161,27 +161,36 @@ export function createGramClient(sessionString = ''): TgClient {
       const limit = options.limit ?? 500
       const fetchOptions: Record<string, unknown> = { limit }
       if (options.minId != null) fetchOptions.minId = options.minId
-      if (options.sinceDate) {
-        fetchOptions.offsetDate = Math.floor(
-          new Date(options.sinceDate).getTime() / 1000,
-        )
-      }
 
       const raw = (await client.getMessages(entity, fetchOptions)) as any
       const rawMessages: any[] = Array.isArray(raw) ? raw : raw.messages ?? []
 
       const label = getChatLabel(entity)
 
+      const sinceSeconds = options.sinceDate
+        ? new Date(options.sinceDate).getTime() / 1000
+        : undefined
+
+      const validMessages = rawMessages
+        .filter((msg) => msg.className !== 'MessageService' && msg.date != null)
+        .filter((msg) => {
+          if (!sinceSeconds) return true
+          return Number(msg.date) >= sinceSeconds
+        })
+        .sort((a, b) => {
+          const aTime = Number(a.date ?? 0)
+          const bTime = Number(b.date ?? 0)
+          return aTime - bTime
+        })
+
       const messages: ChatMessage[] = []
       let lastId: number | null = null
 
-      for (const msg of rawMessages) {
+      for (const msg of validMessages) {
         if (msg.id != null) {
           const msgId = Number(msg.id)
           if (lastId === null || msgId > lastId) lastId = msgId
         }
-
-        if (msg.className === 'MessageService') continue
 
         const text = (msg.message ?? msg.text ?? '')
           .trim()
@@ -191,10 +200,11 @@ export function createGramClient(sessionString = ''): TgClient {
 
         const out = msg.out === true
         const author = out ? 'Io' : label
+        const date = new Date(Number(msg.date) * 1000)
 
         messages.push({
-          date: toDateString(msg.date),
-          time: toTimeString(msg.date),
+          date: date.toISOString().slice(0, 10),
+          time: date.toISOString().slice(11, 16),
           author,
           text,
         })

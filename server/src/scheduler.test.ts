@@ -12,7 +12,7 @@ describe('msUntilNextRun', () => {
   it('schedules later today when hour has not passed', () => {
     const now = new Date('2024-01-01T00:00:00Z')
     const delay = msUntilNextRun(now, 5, 'Europe/Rome')
-    expect(delay).toBe(5 * 60 * 60 * 1000)
+    expect(delay).toBe(4 * 60 * 60 * 1000)
   })
 })
 

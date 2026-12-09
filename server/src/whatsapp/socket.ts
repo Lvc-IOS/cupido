@@ -32,6 +32,7 @@ export interface WhatsAppManager {
   requestPairingCode: (phone: string) => Promise<string | undefined>
   logout: () => Promise<void>
   addLinkedJid: (jid: string) => void
+  pendingPairingPhone?: string
 }
 
 const managers = new Map<string, WhatsAppManager>()
@@ -57,18 +58,18 @@ export async function getOrCreate(userId: string): Promise<WhatsAppManager> {
     chats: new Map(),
     buffer: new Map(),
     linkedJids: new Set(),
+    pendingPairingPhone: undefined,
     sock: undefined,
     connect: async (mode, phone) => {
       await ensureSocket(manager, mode, phone)
     },
     requestPairingCode: async (phone) => {
+      manager.pendingPairingPhone = phone
       if (!manager.sock) {
         await ensureSocket(manager, 'code', phone)
       }
-      const code = await manager.sock.requestPairingCode(phone)
-      manager.pairingCode = code
-      manager.state = 'code'
-      return code
+      // The code will be requested when the socket emits its QR.
+      return undefined
     },
     logout: async () => {
       if (manager.sock) {
@@ -208,6 +209,19 @@ async function ensureSocket(
       manager.qr = await toDataURL(update.qr)
       manager.pairingCode = undefined
       manager.state = 'qr'
+
+      if (manager.pendingPairingPhone) {
+        const phone = manager.pendingPairingPhone
+        manager.pendingPairingPhone = undefined
+        try {
+          const code = await sock.requestPairingCode(phone)
+          manager.pairingCode = code
+          manager.state = 'code'
+        } catch (err) {
+          // Ignore pairing errors here; the normal QR flow is still available.
+          manager.state = 'qr'
+        }
+      }
     } else if (update.connection === 'open') {
       manager.state = 'connected'
       manager.qr = undefined
@@ -235,14 +249,63 @@ async function ensureSocket(
     }
   })
 
-  sock.ev.on('messaging-history.set', (chat: any) => {
-    if (chat.id?.endsWith('@s.whatsapp.net')) {
-      manager.chats.set(chat.id, {
-        jid: chat.id,
-        label: chat.name || chat.id,
+  sock.ev.on('messaging-history.set', (payload: any) => {
+    const addChat = (chat: any) => {
+      const id = chat?.id || chat?.jid
+      if (!id?.endsWith('@s.whatsapp.net')) return
+      manager.chats.set(id, {
+        jid: id,
+        label: chat?.name || chat?.notify || chat?.label || id,
       })
     }
+
+    if (Array.isArray(payload?.chats)) {
+      for (const chat of payload.chats) addChat(chat)
+    }
+    if (Array.isArray(payload?.contacts)) {
+      for (const contact of payload.contacts) addChat(contact)
+    }
+
+    const messages = Array.isArray(payload?.messages) ? payload.messages : []
+    for (const msg of messages) {
+      const remoteJid = msg?.key?.remoteJid
+      if (!remoteJid?.endsWith('@s.whatsapp.net')) continue
+      if (!manager.linkedJids.has(remoteJid)) continue
+
+      const body =
+        msg?.message?.conversation ||
+        msg?.message?.extendedTextMessage?.text ||
+        ''
+      if (!body) continue
+
+      const timestamp = Number(msg?.messageTimestamp ?? 0) * 1000
+      const buffered: BufferedMsg = {
+        id: msg?.key?.id ?? `${remoteJid}-${timestamp}`,
+        timestamp,
+        body,
+        fromMe: Boolean(msg?.key?.fromMe),
+      }
+
+      const arr = manager.buffer.get(remoteJid) ?? []
+      arr.push(buffered)
+      if (arr.length > 5000) arr.shift()
+      manager.buffer.set(remoteJid, arr)
+    }
   })
+
+  const upsertChats = (chats: any[]) => {
+    for (const chat of chats) {
+      const id = chat?.id
+      if (!id?.endsWith('@s.whatsapp.net')) continue
+      manager.chats.set(id, {
+        jid: id,
+        label: chat?.name || chat?.notify || chat?.label || id,
+      })
+    }
+  }
+
+  sock.ev.on('chats.upsert', upsertChats)
+  sock.ev.on('chats.update', upsertChats)
 
   sock.ev.on('contacts.upsert', (contacts: any[]) => {
     for (const contact of contacts) {
