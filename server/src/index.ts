@@ -7,6 +7,7 @@ import { registerStatusRoutes } from './routes/status'
 import { registerTelegramRoutes } from './routes/telegram'
 import { registerWhatsappRoutes } from './routes/whatsapp'
 import { startScheduler } from './scheduler'
+import { reconnectWhatsappSessions } from './whatsapp/socket'
 
 export const strictLimit = {
   max: 5,
@@ -63,6 +64,7 @@ export async function buildApp() {
 export async function start(): Promise<void> {
   const app = await buildApp()
   startScheduler()
+  await reconnectWhatsappSessions()
 
   await app.listen({
     port: config.port,

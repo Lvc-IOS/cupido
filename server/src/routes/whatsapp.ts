@@ -1,12 +1,145 @@
 import type { FastifyInstance } from 'fastify'
 import { requireUser } from '../auth'
-import { deleteLinks, deleteSession } from '../db'
+import { deleteLinks, upsertLink, getPartner } from '../db'
+import {
+  connectWhatsapp,
+  disconnectWhatsapp,
+  getWhatsappState,
+  listWhatsappChats,
+  getOrCreate,
+} from '../whatsapp/socket'
+import { syncWhatsappLink } from '../whatsapp/sync'
+
+const STRICT_COUNT = 5
+const STRICT_WINDOW = '10 minutes'
+
+const lastSyncAt = new Map<string, number>()
 
 export async function registerWhatsappRoutes(app: FastifyInstance): Promise<void> {
-  app.post('/whatsapp/disconnect', { preHandler: requireUser }, async (req, reply) => {
-    const userId = req.userId as string
-    await deleteSession(userId, 'whatsapp')
-    await deleteLinks(userId, 'whatsapp')
-    return reply.send({ ok: true })
+  app.post(
+    '/whatsapp/connect',
+    {
+      preHandler: requireUser,
+      config: {
+        rateLimit: {
+          max: STRICT_COUNT,
+          timeWindow: STRICT_WINDOW,
+        },
+      },
+    },
+    async (req, reply) => {
+      const userId = req.userId as string
+      const body = req.body as { mode?: 'qr' | 'code'; phone?: string }
+
+      if (!body || !body.mode || !['qr', 'code'].includes(body.mode)) {
+        return reply.code(400).send({ error: 'bad_request' })
+      }
+
+      if (body.mode === 'code') {
+        const phone = (body.phone || '').replace(/\D/g, '')
+        if (!phone) {
+          return reply.code(400).send({ error: 'phone_required' })
+        }
+        const manager = await getOrCreate(userId)
+        await manager.requestPairingCode(phone)
+        return reply.send({
+          state: manager.state,
+          pairingCode: manager.pairingCode,
+        })
+      }
+
+      await connectWhatsapp(userId, 'qr')
+      const state = getWhatsappState(userId)
+      return reply.send(state)
+    },
+  )
+
+  app.get('/whatsapp/state', { preHandler: requireUser }, async (req, reply) => {
+    return reply.send(getWhatsappState(req.userId as string))
   })
+
+  app.get<{ Querystring: { q?: string } }>(
+    '/whatsapp/chats',
+    { preHandler: requireUser },
+    async (req, reply) => {
+      return reply.send({
+        chats: listWhatsappChats(req.userId as string, req.query.q ?? ''),
+      })
+    },
+  )
+
+  app.post(
+    '/whatsapp/link',
+    { preHandler: requireUser },
+    async (req, reply) => {
+      const userId = req.userId as string
+      const body = req.body as {
+        partnerId?: string
+        chatRef?: string
+        chatLabel?: string
+      }
+
+      if (!body?.partnerId || !body?.chatRef) {
+        return reply.code(400).send({ error: 'bad_request' })
+      }
+
+      const partner = await getPartner(userId, body.partnerId)
+      if (!partner) {
+        return reply.code(404).send({ error: 'partner_not_found' })
+      }
+
+      await upsertLink(userId, {
+        partnerId: body.partnerId,
+        source: 'whatsapp',
+        chatRef: body.chatRef,
+        chatLabel: body.chatLabel,
+      })
+
+      const manager = await getOrCreate(userId)
+      manager.addLinkedJid(body.chatRef)
+
+      return reply.send({ ok: true })
+    },
+  )
+
+  app.post(
+    '/whatsapp/sync',
+    { preHandler: requireUser },
+    async (req, reply) => {
+      const userId = req.userId as string
+      const body = req.body as { partnerId?: string }
+
+      if (!body?.partnerId) {
+        return reply.code(400).send({ error: 'bad_request' })
+      }
+
+      const now = Date.now()
+      const last = lastSyncAt.get(userId) ?? 0
+      if (now - last < 600_000) {
+        return reply.code(429).send({ error: 'too_many_requests' })
+      }
+      lastSyncAt.set(userId, now)
+
+      const { getLinks } = await import('../db')
+      const links = await getLinks(userId, 'whatsapp')
+      const link = links.find((l) => l.partner_id === body.partnerId)
+      if (!link) {
+        return reply.code(404).send({ error: 'link_not_found' })
+      }
+
+      const result = await syncWhatsappLink(userId, link)
+      return reply.send(result)
+    },
+  )
+
+  app.post(
+    '/whatsapp/disconnect',
+    { preHandler: requireUser },
+    async (req, reply) => {
+      const userId = req.userId as string
+      await disconnectWhatsapp(userId)
+      await deleteLinks(userId, 'whatsapp')
+      return reply.send({ ok: true })
+    },
+  )
 }
