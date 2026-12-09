@@ -116,11 +116,8 @@ describe('analysisToInboxRows', () => {
     expect(rows).toHaveLength(1)
 
     const fullItem: InboxItem = {
-      id: 's1',
-      user_id: 'u1',
-      partner_id: 'p1',
-      created_at: '2026-01-01T00:00:00.000Z',
       ...rows[0],
+      id: 's1',
     }
 
     const analysis = inboxItemToAnalysis(fullItem)

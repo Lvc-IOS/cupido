@@ -6,7 +6,7 @@ import { usePartner } from '../state/partner'
 import ImportChatPage from './ImportChat'
 import { QuickAdd } from '../components/QuickAdd'
 import { InboxCard } from '../components/InboxCard'
-import { Button, Card, Field, inputClass } from '../ui'
+import { Button, Field, inputClass } from '../ui'
 
 export default function Onboarding() {
   const { data, edit } = useData()
@@ -151,7 +151,7 @@ export default function Onboarding() {
                 <Button
                   variant="ghost"
                   className="w-full"
-                  onClick={() => setStep(3)}
+                  onClick={goNext}
                 >
                   Salta, lo faccio dopo
                 </Button>

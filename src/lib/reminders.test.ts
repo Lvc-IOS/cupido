@@ -85,6 +85,8 @@ function makeData(overrides: Partial<Data> = {}): Data {
     date_nights: [],
     flower_logs: [],
     apologies: [],
+    suggestions: [],
+    chat_links: [],
     ...overrides,
   }
 }

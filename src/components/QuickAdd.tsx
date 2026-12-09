@@ -43,7 +43,12 @@ function previewOf(
   ]
 
   for (const kind of priorities) {
-    const items = a[kind] ?? []
+    let items: any[]
+    if (kind === 'wish') items = a.wishlist
+    else if (kind === 'preference') items = a.preferences
+    else if (kind === 'date') items = a.dates
+    else if (kind === 'person') items = a.people
+    else items = a.places
     if (items.length === 0) continue
     const item = items[0]
     return {
@@ -57,7 +62,7 @@ function previewOf(
 }
 
 export function QuickAdd({ partner }: QuickAddProps) {
-  const { data, add, edit, remove } = useData()
+  const { data, add, edit, del } = useData()
   const { activePartners } = usePartner()
   const [text, setText] = useState('')
   const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(partner?.id ?? null)
@@ -128,7 +133,7 @@ export function QuickAdd({ partner }: QuickAddProps) {
   const undo = async () => {
     if (!toast) return
     for (const { table, id } of toast.undoRows) {
-      await remove(table, id)
+      await del(table, id)
     }
     setToast(null)
   }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { parseChat, buildChunks } from '../lib/whatsapp'
-import { analysisToInboxRows } from '../lib/applyAnalysis'
+import { analysisToInboxRows } from '../lib/inbox'
 import { takeSharedChat } from '../lib/shareTarget'
 import { analyzeChunks, getChatAnalysisStatus } from '../lib/analyzeChat'
 import { matchPartner, type Match } from '../lib/matchPartner'
@@ -111,7 +111,7 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
   const handleContent = (content: string, name: string | null) => {
     setText(content)
     setFileName(name)
-    const parsedChat = parseChat(content)
+    const parsedChat = parseChat(content, name ?? undefined)
     const auths = parsedChat.authors.map((a) => a.name)
     setParsed(parsedChat)
     setAuthors(auths)
@@ -172,7 +172,7 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
       setMatch({ kind: 'one', partner: createdPartner })
       autoPickAuthor(createdPartner, authors)
       setChangePartner(false)
-      if (onFinished) onFinished(partner)
+      if (onFinished) onFinished(createdPartner)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Non sono riuscito a creare il partner.')
     }

@@ -58,12 +58,12 @@ export const DEMO_ANALYSIS: Analysis = {
     { label: 'Anniversario', date: '2024-02-07', kind: 'anniversary', evidence: 'il nostro anniversario è il 7 febbraio 2024' },
   ],
   people: [
-    { name: 'Marta', relation: 'amica', evidence: 'Marta' },
-    { name: 'Anna', relation: 'madre', evidence: 'Anna' },
-    { name: 'Sara', relation: 'sorella', evidence: 'Sara' },
+    { name: 'Marta', relation: 'amica', context: '', evidence: 'Marta' },
+    { name: 'Anna', relation: 'madre', context: '', evidence: 'Anna' },
+    { name: 'Sara', relation: 'sorella', context: '', evidence: 'Sara' },
   ],
   places: [
-    { name: 'Ristorante giapponese ai Navigli', evidence: 'il ristorante giapponese ai Navigli' },
+    { name: 'Ristorante giapponese ai Navigli', evidence: 'al ristorante giapponese ai Navigli' },
     { name: 'Bistrot Milano', evidence: 'Bistrot Milano' },
   ],
 }

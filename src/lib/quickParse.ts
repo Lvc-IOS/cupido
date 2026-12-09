@@ -195,7 +195,7 @@ function preferenceAnalysis(text: string): AnalysisPreference | null {
     }
   }
 
-  const positive = /(?:le\s+piace|ama|adora)\s+(.+)/i.exec(text)
+  const positive = /(?:le\s+piacciono|le\s+piace|piacciono|ama|adora)\s+(.+)/i.exec(text)
   if (positive && positive[1].trim()) {
     const obj = positive[1].trim()
     const flower = /fiori|peonie|rose|tulipani|girasoli|orchidee/i.test(obj)
