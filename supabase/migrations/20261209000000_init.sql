@@ -76,6 +76,7 @@ create table public.wishlist_items (
   url text,
   price numeric(10,2),
   purchased boolean not null default false,
+  starred boolean not null default false, -- pinned by the user: shown first in the highlights
   constraint fk_wishlist_items_partner
     foreign key (partner_id, user_id)
     references public.partners (id, user_id)
