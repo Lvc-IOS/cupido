@@ -1,5 +1,6 @@
-import type { Data, Partner, ImportantDate, WishlistItem, Place, Person, DateNight, FlowerLog, Apology } from '../types'
+import type { Data, Partner, ImportantDate, WishlistItem, Place, Person, DateNight, FlowerLog, Apology, InboxItem } from '../types'
 import { addDays } from './dates'
+import { itemKey } from './inbox'
 
 const uid = (): string => {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -263,6 +264,57 @@ export function makeSeed(todayISO: string): Data {
     },
   ]
 
+  const suggestions: InboxItem[] = [
+    {
+      id: uid(),
+      user_id: 'demo-user',
+      partner_id: giuliaId,
+      created_at: nowISO(),
+      kind: 'wish',
+      payload: { title: 'Zaino da trekking' },
+      evidence: 'Mi servirebbe uno zaino da trekking per aprile',
+      source: 'import',
+      status: 'pending',
+      key: itemKey('wish', { title: 'Zaino da trekking' }),
+    },
+    {
+      id: uid(),
+      user_id: 'demo-user',
+      partner_id: giuliaId,
+      created_at: nowISO(),
+      kind: 'preference',
+      payload: { category: 'cibo', text: 'sushi del giovedì' },
+      evidence: 'Il sushi del giovedì è il mio preferito',
+      source: 'import',
+      status: 'pending',
+      key: itemKey('preference', { category: 'cibo', text: 'sushi del giovedì' }),
+    },
+    {
+      id: uid(),
+      user_id: 'demo-user',
+      partner_id: giuliaId,
+      created_at: nowISO(),
+      kind: 'date',
+      payload: { kind: 'custom', label: 'Concerto', date: addDays(todayISO, 45) },
+      evidence: 'C’è un concerto che vorrei vedere',
+      source: 'import',
+      status: 'pending',
+      key: itemKey('date', { kind: 'custom', label: 'Concerto' }),
+    },
+    {
+      id: uid(),
+      user_id: 'demo-user',
+      partner_id: martinaId,
+      created_at: nowISO(),
+      kind: 'place',
+      payload: { name: 'Enoteca Rossi' },
+      evidence: 'Ho sentito parlare benissimo dell’Enoteca Rossi',
+      source: 'import',
+      status: 'pending',
+      key: itemKey('place', { name: 'Enoteca Rossi' }),
+    },
+  ]
+
   return {
     partners: [giulia, martina],
     important_dates: importantDates,
@@ -272,5 +324,7 @@ export function makeSeed(todayISO: string): Data {
     date_nights: dateNights,
     flower_logs: flowerLogs,
     apologies,
+    suggestions,
+    chat_links: [],
   }
 }

@@ -20,6 +20,8 @@ const emptyData: Data = {
   date_nights: [],
   flower_logs: [],
   apologies: [],
+  suggestions: [],
+  chat_links: [],
 }
 
 interface DataContextValue {
@@ -58,6 +60,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
         'date_nights',
         'flower_logs',
         'apologies',
+        'suggestions',
+        'chat_links',
       ]
       const results = await Promise.all(tables.map((t) => backend.list(t)))
       const next: Data = {
@@ -69,6 +73,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
         date_nights: results[5] as Data['date_nights'],
         flower_logs: results[6] as Data['flower_logs'],
         apologies: results[7] as Data['apologies'],
+        suggestions: results[8] as Data['suggestions'],
+        chat_links: results[9] as Data['chat_links'],
       }
       setData(next)
     } catch (err) {
@@ -136,6 +142,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
             'date_nights',
             'flower_logs',
             'apologies',
+            'suggestions',
+            'chat_links',
           ]
           for (const childTable of childTables) {
             const rows = prev[childTable] as { partner_id: string }[]
@@ -175,6 +183,8 @@ export function usePartnerData(partnerId: string | null | undefined) {
         dateNights: [],
         flowerLogs: [],
         apologies: [],
+        suggestions: [],
+        chatLinks: [],
       }
     }
     return {
@@ -186,6 +196,8 @@ export function usePartnerData(partnerId: string | null | undefined) {
       dateNights: data.date_nights.filter((d) => d.partner_id === partnerId),
       flowerLogs: data.flower_logs.filter((f) => f.partner_id === partnerId),
       apologies: data.apologies.filter((a) => a.partner_id === partnerId),
+      suggestions: data.suggestions.filter((s) => s.partner_id === partnerId),
+      chatLinks: data.chat_links.filter((c) => c.partner_id === partnerId),
     }
   }, [data, partnerId])
 }

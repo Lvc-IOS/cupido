@@ -1,3 +1,63 @@
+export type SuggestionKindDb = 'preference' | 'wish' | 'date' | 'person' | 'place'
+export type InboxSource = 'import' | 'telegram' | 'whatsapp' | 'quick'
+export type InboxStatus = 'pending' | 'accepted' | 'dismissed'
+
+export interface InboxItem {
+  id: string
+  user_id: string
+  partner_id: string
+  created_at: string
+  kind: SuggestionKindDb
+  payload: Record<string, unknown>
+  evidence?: string | null
+  source: InboxSource
+  status: InboxStatus
+  key: string
+}
+
+export interface ChatLink {
+  id: string
+  user_id: string
+  partner_id: string
+  created_at: string
+  source: 'telegram' | 'whatsapp'
+  chat_ref: string
+  chat_label?: string | null
+  cursor?: string | null
+  last_run_at?: string | null
+  last_status?: string | null
+}
+
+export type SuggestionKindDb = 'preference' | 'wish' | 'date' | 'person' | 'place'
+export type InboxSource = 'import' | 'telegram' | 'whatsapp' | 'quick'
+export type InboxStatus = 'pending' | 'accepted' | 'dismissed'
+
+export interface InboxItem {
+  id: string
+  user_id: string
+  partner_id: string
+  created_at: string
+  kind: SuggestionKindDb
+  payload: Record<string, unknown>
+  evidence?: string | null
+  source: InboxSource
+  status: InboxStatus
+  key: string
+}
+
+export interface ChatLink {
+  id: string
+  user_id: string
+  partner_id: string
+  created_at: string
+  source: 'telegram' | 'whatsapp'
+  chat_ref: string
+  chat_label?: string | null
+  cursor?: string | null
+  last_run_at?: string | null
+  last_status?: string | null
+}
+
 export type TableName =
   | 'partners'
   | 'important_dates'
@@ -7,6 +67,10 @@ export type TableName =
   | 'date_nights'
   | 'flower_logs'
   | 'apologies'
+  | 'suggestions'
+  | 'chat_links'
+  | 'suggestions'
+  | 'chat_links'
 
 export interface Partner {
   id: string
@@ -103,6 +167,8 @@ export interface TableMap {
   date_nights: DateNight
   flower_logs: FlowerLog
   apologies: Apology
+  suggestions: InboxItem
+  chat_links: ChatLink
 }
 
 export type NewRow<T> = Omit<T, 'id' | 'user_id' | 'created_at'>
@@ -116,4 +182,6 @@ export interface Data {
   date_nights: DateNight[]
   flower_logs: FlowerLog[]
   apologies: Apology[]
+  suggestions: InboxItem[]
+  chat_links: ChatLink[]
 }
