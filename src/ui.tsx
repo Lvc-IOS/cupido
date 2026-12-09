@@ -3,6 +3,7 @@ import {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react'
+import { createPortal } from 'react-dom'
 
 type ButtonVariant = 'primary' | 'soft' | 'ghost' | 'danger'
 type ButtonSize = 'sm' | 'md' | 'lg'
@@ -168,7 +169,8 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
 
   if (!open) return null
 
-  return (
+  // Portal to body: a backdrop-blur ancestor would otherwise be the containing block for our fixed overlay.
+  return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col justify-end bg-black/30" role="dialog" aria-modal="true">
       <button
         type="button"
@@ -176,11 +178,12 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
         className="absolute inset-0 cursor-default"
         onClick={onClose}
       />
-      <div className="relative max-h-[85vh] overflow-y-auto rounded-t-3xl bg-paper p-5 pb-safe shadow-xl">
+      <div className="relative max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-paper p-5 pb-safe shadow-xl">
         <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line" />
         <h2 className="mb-4 font-display text-2xl text-ink">{title}</h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
