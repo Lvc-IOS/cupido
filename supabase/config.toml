@@ -1,0 +1,4 @@
+project_id = "cupido"
+
+[functions.apologize]
+verify_jwt = true
