@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-paper: #faf6f1;
+  --color-card: #fffdfa;
+  --color-ink: #2a2320;
+  --color-muted: #7a6e66;
+  --color-line: #e8dfd5;
+  --color-accent: #b8432f;
+  --color-accent-ink: #fffaf7;
+  --color-accent-soft: #f4e1da;
+  --color-ok: #3f7d4e;
+  --color-warn: #c47a2d;
+
+  --font-display: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --font-sans: -apple-system, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-paper: #1b1715;
+  --color-card: #25201d;
+  --color-ink: #f1e9e1;
+  --color-muted: #a39489;
+  --color-line: #38312c;
+  --color-accent: #e0735c;
+  --color-accent-ink: #1b1715;
+  --color-accent-soft: #3a2621;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "kern", "liga", "calt";
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
