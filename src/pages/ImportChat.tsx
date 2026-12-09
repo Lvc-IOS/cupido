@@ -111,11 +111,11 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
   const handleContent = (content: string, name: string | null) => {
     setText(content)
     setFileName(name)
-    const parsedChat = parseChat(content, name ?? undefined)
+    const parsedChat = parseChat(content)
     const auths = parsedChat.authors.map((a) => a.name)
     setParsed(parsedChat)
     setAuthors(auths)
-    const m = matchPartner(activePartners, { fileName: name, authors: auths })
+    const m = matchPartner(activePartners, { fileName: name ?? undefined, authors: auths })
     setMatch(m)
     if (m.kind === 'one') {
       setPartner(m.partner)
@@ -185,7 +185,7 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
     setResultCount(null)
     setProgress(null)
     try {
-      const chunks = buildChunks(parsed)
+      const chunks = buildChunks(parsed.messages, { partnerAuthor: partnerAuthor ?? '' })
       const analysis = await analyzeChunks(chunks, partner.name, (done, total) => {
         setProgress({ done, total })
       })

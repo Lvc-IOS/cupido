@@ -118,6 +118,8 @@ describe('analysisToInboxRows', () => {
     const fullItem: InboxItem = {
       ...rows[0],
       id: 's1',
+      user_id: 'u1',
+      created_at: '2026-01-01T00:00:00Z',
     }
 
     const analysis = inboxItemToAnalysis(fullItem)
