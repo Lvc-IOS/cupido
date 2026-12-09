@@ -3,6 +3,7 @@ import type { Partner } from '../types'
 import { useData } from '../state/data'
 import { textareaClass, Button, Card, Spinner, EmptyState } from '../ui'
 import { getStatus, suggest } from '../lib/apologize'
+import { isDemo } from '../lib/supabase'
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('it-IT', {
@@ -70,7 +71,9 @@ export default function ApologizePage({ partner }: { partner: Partner }) {
 
       {status === false && (
         <Card className="bg-accent-soft text-accent">
-          Il suggerimento non è attivo: manca la chiave DeepSeek sul server (vedi README).
+          {isDemo
+            ? "Nella modalità demo l'assistente è disattivato."
+            : 'Il suggerimento non è attivo: manca la chiave DeepSeek sul server (vedi README).'}
         </Card>
       )}
 

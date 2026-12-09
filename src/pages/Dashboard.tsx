@@ -7,6 +7,7 @@ import { todayISO, daysSince, daysUntil, nextOccurrence, parseISO } from '../lib
 import { formatRelativeDays } from '../lib/dates'
 import { buildReminders } from '../lib/reminders'
 import { isDateNear, topWishlist } from '../lib/suggest'
+import { kindLabel } from '../lib/labels'
 import { logFlowers } from '../lib/actions'
 import { HeartIcon, FlowerIcon, MapPinIcon } from '../icons'
 
@@ -281,18 +282,21 @@ export default function DashboardPage() {
           <EmptyState title="Nessuna data in arrivo" />
         ) : (
           <div className="mt-3 space-y-2">
-            {partnerDates.map((item) => (
-              <div key={item.date.id} className="flex items-center justify-between text-sm">
-                <div>
-                  <p className="font-medium text-ink">{item.date.label}</p>
-                  <p className="text-muted">{item.date.kind}</p>
+            {partnerDates.map((item) => {
+              const kind = kindLabel(item.date.kind)
+              return (
+                <div key={item.date.id} className="flex items-center justify-between text-sm">
+                  <div>
+                    <p className="font-medium text-ink">{item.date.label}</p>
+                    <p className="text-muted">{item.date.label === kind ? partner.name : kind}</p>
+                  </div>
+                  <div className="text-right">
+                    <p>{formatDay(item.occ)}</p>
+                    <p className="text-muted">{formatRelativeDays(item.days)}</p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p>{formatDay(item.occ)}</p>
-                  <p className="text-muted">{formatRelativeDays(item.days)}</p>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </Card>

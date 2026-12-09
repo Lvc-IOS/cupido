@@ -15,12 +15,7 @@ import {
 import { ConfirmButton } from '../components/ConfirmButton'
 import { ImportantDateForm } from '../components/ImportantDateForm'
 import { PreferencesForm } from '../components/PreferencesForm'
-
-const KIND_LABEL: Record<ImportantDate['kind'], string> = {
-  birthday: 'Compleanno',
-  anniversary: 'Anniversario',
-  custom: 'Altro',
-}
+import { kindLabel } from '../lib/labels'
 
 const LINKS = [
   { to: '/promemoria', label: 'Promemoria' },
@@ -128,7 +123,7 @@ export default function ProfilePage({ partner }: { partner: Partner }) {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted">
-                      {KIND_LABEL[date.kind]}
+                      {kindLabel(date.kind)}
                     </p>
                     <p className="mt-0.5 text-base font-medium text-ink">{date.label}</p>
                     <p className="text-xs text-muted">

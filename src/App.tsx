@@ -9,6 +9,7 @@ import { Button, Card, Spinner } from './ui'
 import { BellIcon, HeartIcon, MapPinIcon, UsersIcon, GiftIcon, HomeIcon } from './icons'
 import { buildReminders } from './lib/reminders'
 import { todayISO } from './lib/dates'
+import { isDemo } from './lib/supabase'
 import LoginPage from './pages/Login'
 import DashboardPage from './pages/Dashboard'
 import WishlistPage from './pages/Wishlist'
@@ -71,7 +72,6 @@ function Header() {
 }
 
 function BottomTabs() {
-  const { selection } = usePartner()
   const tabs = [
     { to: '/', label: 'Oggi', icon: HomeIcon },
     { to: '/regali', label: 'Regali', icon: GiftIcon },
@@ -98,9 +98,6 @@ function BottomTabs() {
             >
               <Icon className="h-6 w-6" />
               <span>{tab.label}</span>
-              {tab.to === '/profilo' && selection !== 'all' ? (
-                <span className="h-1 w-1 rounded-full bg-accent" />
-              ) : null}
             </NavLink>
           )
         })}
@@ -157,6 +154,11 @@ function Shell() {
   return (
     <div className="pb-28">
       <Header />
+      {isDemo ? (
+        <div className="bg-accent-soft px-4 py-1.5 text-center text-xs text-muted">
+          Dati di esempio — modalità demo, nulla viene salvato
+        </div>
+      ) : null}
       <main className="mx-auto max-w-lg px-4 py-6">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
