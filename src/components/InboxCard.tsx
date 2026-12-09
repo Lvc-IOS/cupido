@@ -12,7 +12,7 @@ interface InboxCardProps {
   onDismiss?: (item: InboxItem) => void
 }
 
-function kindLabel(kind: InboxItem['kind']): string {
+function suggestionKindLabel(kind: InboxItem['kind']): string {
   switch (kind) {
     case 'wish':
       return 'Desiderio'
@@ -67,7 +67,10 @@ function titleFor(item: InboxItem): string {
     case 'wish':
       return String(p.title ?? '')
     case 'date': {
-      const rawKind = (p.kind ?? 'custom') as ImportantDate['kind']
+      const rawKind: ImportantDate['kind'] =
+        p.kind === 'birthday' || p.kind === 'anniversary' || p.kind === 'custom'
+          ? p.kind
+          : 'custom'
       const kindText = kindLabel(rawKind)
       const label = String(p.label ?? '')
       if (!label) return kindText
@@ -191,7 +194,7 @@ export function InboxCard({
           {showPartner && partnerName ? (
             <Badge tone="accent">{partnerName}</Badge>
           ) : null}
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">{kindLabel(item.kind)}</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">{suggestionKindLabel(item.kind)}</p>
         </div>
 
         <div className="mt-2 space-y-0.5">
