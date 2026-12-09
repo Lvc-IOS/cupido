@@ -81,6 +81,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'signedIn') {
       void load()
+    } else if (status === 'signedOut') {
+      // Alla signout azzeriamo i dati in memoria: se un secondo utente accede
+      // sullo stesso dispositivo non deve mai vedere le righe del precedente.
+      setData(emptyData)
+      setError(null)
+      setLoading(true)
     }
   }, [status, load])
 
