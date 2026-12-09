@@ -7,6 +7,21 @@
   "scope": "/",
   "background_color": "#faf6f1",
   "theme_color": "#faf6f1",
+  "share_target": {
+    "action": "/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "chat",
+          "accept": ["text/plain", ".txt", "application/zip"]
+        }
+      ]
+    }
+  },
   "icons": [
     {
       "src": "/icon-192.png",

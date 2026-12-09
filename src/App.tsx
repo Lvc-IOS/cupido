@@ -20,6 +20,7 @@ import ProfilePage from './pages/Profile'
 import RemindersPage from './pages/Reminders'
 import ApologizePage from './pages/Apologize'
 import ImportChatPage from './pages/ImportChat'
+import Onboarding from './pages/Onboarding'
 
 function LoadingScreen() {
   return (
@@ -111,37 +112,6 @@ function BottomTabs() {
   )
 }
 
-function OnboardingCard() {
-  const { create } = usePartner()
-  const [name, setName] = useState('')
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (name.trim()) {
-      void create(name.trim())
-    }
-  }
-  return (
-    <div className="mx-auto max-w-md p-6">
-      <Card className="text-center">
-        <h1 className="font-display text-3xl text-ink">Chi è lei?</h1>
-        <p className="mt-2 text-sm text-muted">Aggiungi la prima persona a cui vuoi dedicare Cupido.</p>
-        <form onSubmit={onSubmit} className="mt-4 space-y-3">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Nome"
-            className="w-full h-11 rounded-xl border border-line bg-card px-3 text-base"
-            autoFocus
-          />
-          <Button type="submit" className="w-full">
-            Aggiungi
-          </Button>
-        </form>
-      </Card>
-    </div>
-  )
-}
-
 function Shell() {
   const { status } = useAuth()
   const { loading, error, reload } = useData()
@@ -153,7 +123,7 @@ function Shell() {
   if (error) return <ErrorScreen error={error} onRetry={() => void reload()} />
 
   if (activePartners.length === 0) {
-    return <OnboardingCard />
+    return <Onboarding />
   }
 
   return (
@@ -205,6 +175,7 @@ function Shell() {
           />
           <Route path="/promemoria" element={<RemindersPage />} />
           <Route path="/importa" element={<ImportChatPage />} />
+          <Route path="/onboarding" element={<Onboarding />} />
           <Route
             path="/scusa"
             element={

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { FormEvent } from 'react'
 import { useAuth } from '../state/auth'
 import { useData } from '../state/data'
@@ -12,6 +13,7 @@ export function PartnerSwitcher() {
   const { activePartners, archivedPartners, selection, current, archive, unarchive, create } =
     usePartner()
   const goToPartner = useGoToPartner()
+  const navigate = useNavigate()
   const { email, signOut } = useAuth()
   const { edit } = useData()
   const [open, setOpen] = useState(false)
@@ -178,6 +180,17 @@ export function PartnerSwitcher() {
             ))}
           </div>
         ) : null}
+
+        <button
+          type="button"
+          className="mt-6 w-full rounded-xl border border-line bg-card px-4 py-3 text-left text-sm text-ink hover:bg-line/30"
+          onClick={() => {
+            navigate('/onboarding')
+            setOpen(false)
+          }}
+        >
+          Rivedi la guida
+        </button>
 
         <div className="mt-6 grid grid-cols-3 gap-2">
           {(['system', 'light', 'dark'] as ThemeChoice[]).map((choice) => (

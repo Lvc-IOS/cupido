@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { parseChat, buildChunks } from '../lib/whatsapp'
 import { analysisToInboxRows } from '../lib/applyAnalysis'
+import { takeSharedChat } from '../lib/shareTarget'
 import { analyzeChunks, getChatAnalysisStatus } from '../lib/analyzeChat'
 import { matchPartner, type Match } from '../lib/matchPartner'
 import { normalize } from '../lib/analysis'
@@ -23,10 +24,17 @@ function namesMatch(hint: string, name: string): boolean {
   return f1.startsWith(f2) || f2.startsWith(f1)
 }
 
-export default function ImportChatPage() {
+interface ImportChatProps {
+  compact?: boolean
+  onFinished?: (partner: Partner) => void
+}
+
+export default function ImportChatPage({ compact = false, onFinished }: ImportChatProps) {
   const { activePartners, create } = usePartner()
   const { data, add } = useData()
   const navigate = useNavigate()
+  const location = useLocation()
+  const isIOS = typeof navigator !== 'undefined' && /iPhone|iPad/.test(navigator.userAgent)
 
   const [text, setText] = useState('')
   const [fileName, setFileName] = useState<string | null>(null)
@@ -67,6 +75,27 @@ export default function ImportChatPage() {
   }, [])
 
   const partnerData = usePartnerData(partner?.id ?? '')
+
+  const isShared = new URLSearchParams(location.search).get('shared') === '1'
+
+  useEffect(() => {
+    if (!isShared) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const shared = await takeSharedChat()
+        if (cancelled || !shared) return
+        handleContent(shared.text, shared.fileName)
+      } catch (e) {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : 'Impossibile leggere la chat condivisa.')
+        }
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [isShared])
 
   const autoPickAuthor = (p: Partner, auths: string[]) => {
     const matching = auths.filter((a) => namesMatch(a, p.name))
@@ -143,6 +172,7 @@ export default function ImportChatPage() {
       setMatch({ kind: 'one', partner: createdPartner })
       autoPickAuthor(createdPartner, authors)
       setChangePartner(false)
+      if (onFinished) onFinished(partner)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Non sono riuscito a creare il partner.')
     }
@@ -197,10 +227,12 @@ export default function ImportChatPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 py-6">
-      <header>
-        <h1 className="font-display text-3xl text-ink">Importa chat</h1>
-        <p className="text-sm text-muted">Trasforma una chat in suggerimenti per {partner ? partner.name : 'lei'}</p>
-      </header>
+      {!compact ? (
+        <header>
+          <h1 className="font-display text-3xl text-ink">Importa chat</h1>
+          <p className="text-sm text-muted">Trasforma una chat in suggerimenti per {partner ? partner.name : 'lei'}</p>
+        </header>
+      ) : null}
 
       {loadingStatus ? (
         <div className="flex items-center justify-center py-10">
@@ -262,7 +294,7 @@ export default function ImportChatPage() {
             </div>
           </Card>
 
-          <details className="rounded-2xl border border-line bg-card p-3">
+          <details open={isIOS} className="rounded-2xl border border-line bg-card p-3">
             <summary className="cursor-pointer text-sm font-medium text-muted">Dall'iPhone?</summary>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
               <li>in WhatsApp apri la chat › nome › Esporta chat › Senza media;</li>
@@ -383,7 +415,7 @@ export default function ImportChatPage() {
 
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
-          {resultCount !== null ? (
+          {!compact && resultCount !== null ? (
             <Card className="text-center">
               <p className="font-display text-xl text-ink">
                 {resultCount} novità per {partner?.name ?? 'lei'}
