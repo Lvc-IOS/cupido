@@ -15,7 +15,11 @@ export function randomFlowerInterval(rand: () => number = Math.random): number {
 export function topWishlist(items: WishlistItem[], n = 3): WishlistItem[] {
   return items
     .filter((item) => !item.purchased)
-    .sort((a, b) => a.created_at.localeCompare(b.created_at))
+    .sort((a, b) => {
+      const starDiff = (b.starred ? 1 : 0) - (a.starred ? 1 : 0)
+      if (starDiff !== 0) return starDiff
+      return a.created_at.localeCompare(b.created_at)
+    })
     .slice(0, n)
 }
 

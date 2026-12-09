@@ -47,6 +47,12 @@ export function Button({
 export const inputClass =
   'w-full h-11 rounded-xl border border-line bg-card px-3 text-base text-ink placeholder:text-muted outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
 
+export const textareaClass =
+  'w-full min-h-24 py-2 rounded-xl border border-line bg-card px-3 text-base text-ink placeholder:text-muted outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
+
+export const textareaClass =
+  'w-full min-h-24 py-2 rounded-xl border border-line bg-card px-3 text-base text-ink placeholder:text-muted outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
+
 interface FieldProps {
   label: string
   children: ReactNode

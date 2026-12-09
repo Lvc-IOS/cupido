@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, Link, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, NavLink, useNavigate } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import { AuthProvider, useAuth } from './state/auth'
 import { DataProvider, useData } from './state/data'
@@ -85,22 +85,23 @@ function BottomTabs() {
       <div className="mx-auto flex max-w-lg items-stretch justify-around">
         {tabs.map((tab) => {
           const Icon = tab.icon
-          const isActive =
-            tab.to === '/' ? window.location.pathname === '/' : window.location.pathname.startsWith(tab.to)
           return (
-            <Link
+            <NavLink
               key={tab.to}
               to={tab.to}
-              className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium ${
-                isActive ? 'text-accent' : 'text-muted'
-              }`}
+              end={tab.to === '/'}
+              className={({ isActive }) =>
+                `flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium ${
+                  isActive ? 'text-accent' : 'text-muted'
+                }`
+              }
             >
               <Icon className="h-6 w-6" />
               <span>{tab.label}</span>
               {tab.to === '/profilo' && selection !== 'all' ? (
                 <span className="h-1 w-1 rounded-full bg-accent" />
               ) : null}
-            </Link>
+            </NavLink>
           )
         })}
       </div>
@@ -158,14 +159,7 @@ function Shell() {
       <Header />
       <main className="mx-auto max-w-lg px-4 py-6">
         <Routes>
-          <Route
-            path="/"
-            element={
-              <RequirePartner>
-                {(partner) => <DashboardPage partner={partner} />}
-              </RequirePartner>
-            }
-          />
+          <Route path="/" element={<DashboardPage />} />
           <Route
             path="/regali"
             element={
@@ -199,7 +193,14 @@ function Shell() {
             }
           />
           <Route path="/promemoria" element={<RemindersPage />} />
-          <Route path="/scusa" element={<ApologizePage />} />
+          <Route
+            path="/scusa"
+            element={
+              <RequirePartner>
+                {(partner) => <ApologizePage partner={partner} />}
+              </RequirePartner>
+            }
+          />
         </Routes>
       </main>
       <BottomTabs />

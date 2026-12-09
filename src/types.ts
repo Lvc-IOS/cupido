@@ -38,6 +38,7 @@ export interface WishlistItem {
   note?: string | null
   url?: string | null
   price?: number | null
+  starred: boolean
   purchased: boolean
 }
 

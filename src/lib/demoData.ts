@@ -76,6 +76,7 @@ export function makeSeed(todayISO: string): Data {
       note: 'Numero 38',
       url: 'https://example.com/scarpe',
       price: 79.99,
+      starred: true,
       purchased: false,
     },
     {
@@ -87,6 +88,7 @@ export function makeSeed(todayISO: string): Data {
       note: null,
       url: 'https://example.com/pennelli',
       price: 32.5,
+      starred: false,
       purchased: false,
     },
     {
@@ -98,6 +100,7 @@ export function makeSeed(todayISO: string): Data {
       note: 'Prenotare per due',
       url: null,
       price: null,
+      starred: false,
       purchased: false,
     },
     {
@@ -109,6 +112,7 @@ export function makeSeed(todayISO: string): Data {
       note: null,
       url: null,
       price: 14.9,
+      starred: false,
       purchased: false,
     },
     {
@@ -120,6 +124,7 @@ export function makeSeed(todayISO: string): Data {
       note: 'Confezione regalo',
       url: null,
       price: 45,
+      starred: false,
       purchased: false,
     },
     {
@@ -131,6 +136,7 @@ export function makeSeed(todayISO: string): Data {
       note: null,
       url: 'https://example.com/ciondolo',
       price: 25,
+      starred: false,
       purchased: false,
     },
   ]
