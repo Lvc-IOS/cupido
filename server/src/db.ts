@@ -10,7 +10,7 @@ import type {
 } from '../../src/types'
 import type { ApplyContext } from '../../src/lib/applyAnalysis'
 import { config } from './config'
-import { decryptJson, encryptJson, type EncryptedBlob } from './crypto'
+import { decryptJson, encryptJson } from './crypto'
 
 export type ConnectorSource = 'telegram' | 'whatsapp'
 
@@ -228,7 +228,7 @@ export async function listUsersWithLinks(): Promise<string[]> {
 
   if (error) throw error
   const ids = new Set<string>()
-  for (const row of data ?? []) {
+  for (const row of (data ?? []) as { user_id: string }[]) {
     if (row.user_id) ids.add(row.user_id)
   }
   return [...ids]

@@ -4,6 +4,13 @@ import { Api } from 'telegram'
 import type { ChatMessage } from '../../../src/lib/whatsapp'
 import { config } from '../config'
 
+function telegramCredentials(): { apiId: number; apiHash: string } {
+  const apiIdRaw = config.telegramApiId
+  const apiHash = config.telegramApiHash
+  if (!apiIdRaw || !apiHash) throw new Error('telegram_disabled')
+  return { apiId: Number(apiIdRaw), apiHash }
+}
+
 export interface TgChat {
   ref: string
   label: string
@@ -61,10 +68,11 @@ function getChatLabel(entity: Api.User | unknown): string {
 }
 
 export function createGramClient(sessionString = ''): TgClient {
+  const creds = telegramCredentials()
   const client = new TelegramClient(
     new StringSession(sessionString),
-    config.telegramApiId,
-    config.telegramApiHash,
+    creds.apiId,
+    creds.apiHash,
     { connectionRetries: 3 },
   )
 
@@ -74,8 +82,9 @@ export function createGramClient(sessionString = ''): TgClient {
     },
 
     async sendCode(phone: string): Promise<TgClientSendCodeResult> {
+      const creds = telegramCredentials()
       const result = await client.sendCode(
-        { apiId: config.telegramApiId, apiHash: config.telegramApiHash },
+        { apiId: creds.apiId, apiHash: creds.apiHash },
         phone,
       )
       return { phoneCodeHash: String(result.phoneCodeHash) }
@@ -105,8 +114,9 @@ export function createGramClient(sessionString = ''): TgClient {
     },
 
     async signInPassword(password: string): Promise<void> {
+      const creds = telegramCredentials()
       await client.signInWithPassword(
-        { apiId: config.TELEGRAM_API_ID, apiHash: config.TELEGRAM_API_HASH },
+        { apiId: creds.apiId, apiHash: creds.apiHash },
         {
           password: async () => password,
           onError: (err) => {
@@ -194,7 +204,7 @@ export function createGramClient(sessionString = ''): TgClient {
     },
 
     async exportSession(): Promise<string> {
-      return client.session.save() as string
+      return (client.session.save() as unknown) as string
     },
 
     async logOut(): Promise<void> {

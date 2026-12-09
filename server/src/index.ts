@@ -23,12 +23,12 @@ export async function buildApp() {
         req(request) {
           return {
             method: request.method,
-            url: request.url,
+            url: request.url.split('?')[0],
           }
         },
       },
-      disableRequestLogging: false,
     },
+    disableRequestLogging: false,
     trustProxy: process.env.TRUST_PROXY === 'true',
   })
 
@@ -51,12 +51,14 @@ export async function buildApp() {
   await registerStatusRoutes(app)
   await registerTelegramRoutes(app)
 
-  if (isWhatsappEnabled) {
+  if (isWhatsappEnabled()) {
     await registerWhatsappRoutes(app)
   }
 
   app.setErrorHandler((error, request, reply) => {
-    request.log.error({ name: error.name, code: (error as any).code })
+    const name = error instanceof Error ? error.name : 'Error'
+    const code = (error as any)?.code
+    request.log.error({ name, code })
     return reply.status(500).send({ error: 'internal' })
   })
 

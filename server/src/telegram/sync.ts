@@ -50,7 +50,7 @@ export async function syncTelegramLink(
       return { added: 0 }
     }
 
-    const added = await analyzeMessages(
+    const { added } = await analyzeMessages(
       userId,
       link.partner_id,
       messages as ChatMessage[],
