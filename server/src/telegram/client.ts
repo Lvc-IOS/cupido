@@ -1,7 +1,7 @@
 import { TelegramClient } from 'telegram'
 import { StringSession } from 'telegram/sessions'
 import { Api } from 'telegram'
-import type { ChatMessage } from '../../src/lib/whatsapp'
+import type { ChatMessage } from '../../../src/lib/whatsapp'
 import { config } from '../config'
 
 export interface TgChat {
@@ -63,8 +63,8 @@ function getChatLabel(entity: Api.User | unknown): string {
 export function createGramClient(sessionString = ''): TgClient {
   const client = new TelegramClient(
     new StringSession(sessionString),
-    config.TELEGRAM_API_ID,
-    config.TELEGRAM_API_HASH,
+    config.telegramApiId,
+    config.telegramApiHash,
     { connectionRetries: 3 },
   )
 
@@ -75,7 +75,7 @@ export function createGramClient(sessionString = ''): TgClient {
 
     async sendCode(phone: string): Promise<TgClientSendCodeResult> {
       const result = await client.sendCode(
-        { apiId: config.TELEGRAM_API_ID, apiHash: config.TELEGRAM_API_HASH },
+        { apiId: config.telegramApiId, apiHash: config.telegramApiHash },
         phone,
       )
       return { phoneCodeHash: String(result.phoneCodeHash) }
@@ -117,22 +117,12 @@ export function createGramClient(sessionString = ''): TgClient {
     },
 
     async listChats(q?: string): Promise<TgChat[]> {
-      const result = await client.getDialogs({})
-      const dialogs: any[] = result.dialogs ?? result ?? []
-      const users: any[] = result.users ?? []
+      const dialogs = (await client.getDialogs({})) as any[]
       const out: TgChat[] = []
 
-      for (const d of dialogs) {
-        let entity: Api.User | null = null
-
-        if (d.entity && isUser(d.entity)) {
-          entity = d.entity as Api.User
-        } else {
-          const peerId = d.id ?? d.peer?.userId ?? d.peer?.chatId
-          const found = users.find((u) => u.id === peerId)
-          if (found && isUser(found)) entity = found as Api.User
-        }
-
+      for (const dialog of dialogs) {
+        const d = dialog as any
+        const entity = d.entity
         if (!entity || entity.bot) continue
 
         const ref = String(entity.id)
@@ -167,8 +157,8 @@ export function createGramClient(sessionString = ''): TgClient {
         )
       }
 
-      const raw = await client.getMessages(entity, fetchOptions)
-      const rawMessages: any[] = Array.isArray(raw) ? raw : raw.messages
+      const raw = (await client.getMessages(entity, fetchOptions)) as any
+      const rawMessages: any[] = Array.isArray(raw) ? raw : raw.messages ?? []
 
       const label = getChatLabel(entity)
 
@@ -204,7 +194,7 @@ export function createGramClient(sessionString = ''): TgClient {
     },
 
     async exportSession(): Promise<string> {
-      return client.session.save()
+      return client.session.save() as string
     },
 
     async logOut(): Promise<void> {

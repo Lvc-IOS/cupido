@@ -41,7 +41,7 @@ export async function syncWhatsappLink(
     body: msg.body,
   })) as any
 
-  const added = await analyzeMessages(
+  const { added } = await analyzeMessages(
     userId,
     link.partner_id,
     mapped,

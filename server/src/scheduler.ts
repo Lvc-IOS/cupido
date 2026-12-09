@@ -15,7 +15,7 @@ export function registerSync(source: ConnectorSource, fn: SyncFn): void {
   registry.set(source, fn)
 }
 
-export function msUntilNextRun(now: Date, hour: number, tz: string): number {
+export function msUntilNextRun(now: Date, hour: number, _tz: string): number {
   // Approximate UTC next occurrence; tz is kept for future DST-aware improvements.
   const candidate = Date.UTC(
     now.getUTCFullYear(),

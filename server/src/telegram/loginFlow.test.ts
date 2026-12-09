@@ -28,7 +28,7 @@ function makeFakeClient(): TgClient {
 function makeDeps(overrides: Partial<Parameters<typeof startLogin>[2]> = {}) {
   return {
     createClient: vi.fn(() => makeFakeClient()),
-    saveSession: vi.fn(async (userId: string, source: ConnectorSource, data: { session: string }) => {}),
+    saveSession: vi.fn(async (_userId: string, _source: ConnectorSource, _data: { session: string }) => {}),
     ...overrides,
   }
 }

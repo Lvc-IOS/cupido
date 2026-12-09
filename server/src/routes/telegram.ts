@@ -38,7 +38,7 @@ function normalizePassword(raw: unknown): string | null {
   return raw
 }
 
-async function requireEnabled(req: FastifyRequest): Promise<boolean> {
+async function requireEnabled(_req: FastifyRequest): Promise<boolean> {
   return isTelegramEnabled
 }
 
@@ -160,7 +160,7 @@ export async function registerTelegramRoutes(app: FastifyInstance): Promise<void
     },
   )
 
-  app.get(
+  app.get<{ Querystring: { q?: string } }>(
     '/telegram/chats',
     { preHandler: requireUser },
     async (req, reply) => {
@@ -168,10 +168,7 @@ export async function registerTelegramRoutes(app: FastifyInstance): Promise<void
         return reply.status(503).send({ error: 'telegram_disabled' })
       }
 
-      const q =
-        typeof req.query?.q === 'string' && req.query.q.trim()
-          ? req.query.q.trim()
-          : undefined
+      const q = req.query.q?.trim() || undefined
 
       const userId = req.userId as string
       const sessionRow = await loadSession(userId, 'telegram')
@@ -179,7 +176,7 @@ export async function registerTelegramRoutes(app: FastifyInstance): Promise<void
         return reply.status(400).send({ error: 'session' })
       }
 
-      const client = createGramClient(sessionRow.session)
+      const client = createGramClient(sessionRow.session as string)
       try {
         await client.connect()
         const chats = await client.listChats(q)
@@ -213,13 +210,12 @@ export async function registerTelegramRoutes(app: FastifyInstance): Promise<void
         return reply.status(404).send({ error: 'partner_not_found' })
       }
 
-      await upsertLink(
-        req.userId as string,
-        'telegram',
+      await upsertLink(req.userId as string, {
         partnerId,
+        source: 'telegram',
         chatRef,
         chatLabel,
-      )
+      })
 
       return reply.send({ ok: true })
     },
@@ -286,7 +282,7 @@ export async function registerTelegramRoutes(app: FastifyInstance): Promise<void
       try {
         const sessionRow = await loadSession(userId, 'telegram')
         if (sessionRow) {
-          const client = createGramClient(sessionRow.session)
+          const client = createGramClient(sessionRow.session as string)
           await client.connect()
           await client.logOut()
           await client.disconnect()

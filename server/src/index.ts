@@ -1,6 +1,7 @@
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import rateLimit from '@fastify/rate-limit'
+import type { Server, IncomingMessage, ServerResponse } from 'node:http'
 import { config, isWhatsappEnabled } from './config'
 import { requireUser } from './auth'
 import { registerStatusRoutes } from './routes/status'
@@ -15,7 +16,7 @@ export const strictLimit = {
 }
 
 export async function buildApp() {
-  const app = Fastify({
+  const app = Fastify<Server, IncomingMessage, ServerResponse>({
     logger: {
       redact: ['req.headers.authorization'],
       serializers: {
@@ -28,6 +29,7 @@ export async function buildApp() {
       },
       disableRequestLogging: false,
     },
+    trustProxy: process.env.TRUST_PROXY === 'true',
   })
 
   app.decorate('requireUser', requireUser)
@@ -54,7 +56,7 @@ export async function buildApp() {
   }
 
   app.setErrorHandler((error, request, reply) => {
-    request.log.error(error)
+    request.log.error({ name: error.name, code: (error as any).code })
     return reply.status(500).send({ error: 'internal' })
   })
 

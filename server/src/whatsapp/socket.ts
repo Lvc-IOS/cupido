@@ -1,6 +1,5 @@
 import { makeWASocket, DisconnectReason } from '@whiskeysockets/baileys'
 import { toDataURL } from 'qrcode'
-import type { ChatLink } from '../../../src/types'
 import { useEncryptedAuthState } from './authState'
 import { getLinks, loadSession, deleteSession } from '../db'
 import { isWhatsappEnabled } from '../config'
@@ -192,7 +191,7 @@ async function ensureSocket(
 
   const { state, saveCreds } = await useEncryptedAuthState(manager.userId)
   const sock = makeWASocket({
-    auth: state,
+    auth: state as any,
     printQRInTerminal: false,
     syncFullHistory: true,
     browser: ['Cupido', 'Chrome', '1.0'],

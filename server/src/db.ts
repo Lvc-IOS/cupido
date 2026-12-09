@@ -26,8 +26,6 @@ export const supabaseAdmin: SupabaseClient = createClient(
   },
 )
 
-type StoredSession = EncryptedBlob
-
 export async function loadSession(
   userId: string,
   source: ConnectorSource,
@@ -217,9 +215,9 @@ export async function insertSuggestions(
     key: row.key,
   }))
 
-  const { data, error } = await supabaseAdmin.from('suggestions').insert(payloads)
+  const { error } = await supabaseAdmin.from('suggestions').insert(payloads)
   if (error) throw error
-  return data?.length ?? 0
+  return rows.length
 }
 
 export async function listUsersWithLinks(): Promise<string[]> {

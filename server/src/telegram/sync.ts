@@ -2,7 +2,7 @@ import { loadSession, updateLink } from '../db'
 import { analyzeMessages } from '../pipeline'
 import { createGramClient } from './client'
 import { registerSync } from '../scheduler'
-import type { ChatMessage } from '../../src/lib/whatsapp'
+import type { ChatMessage } from '../../../src/lib/whatsapp'
 
 interface TelegramSyncLink {
   id: string
@@ -27,7 +27,7 @@ export async function syncTelegramLink(
     throw new Error('session')
   }
 
-  const sessionString = sessionRow.session
+  const sessionString = sessionRow.session as string
   const client = createGramClient(sessionString)
   await client.connect()
 

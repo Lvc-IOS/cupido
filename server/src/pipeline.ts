@@ -3,8 +3,6 @@ import { buildChunks } from '../../src/lib/whatsapp'
 import type { Analysis } from '../../src/lib/analysis'
 import { mergeAnalyses } from '../../src/lib/analysis'
 import { analysisToInboxRows } from '../../src/lib/inbox'
-import type { ApplyContext } from '../../src/lib/applyAnalysis'
-import type { InboxItem } from '../../src/types'
 import { analyzeTranscript as defaultAnalyzeTranscript } from './llm'
 import {
   insertSuggestions as defaultInsertSuggestions,
