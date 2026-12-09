@@ -5,5 +5,6 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  test: { environment: 'node' },
+  // server/ has its own vitest setup and dependencies
+  test: { environment: 'node', include: ['src/**/*.test.ts'] },
 })
