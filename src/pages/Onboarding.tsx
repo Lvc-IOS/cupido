@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { Partner } from '../types'
+import type { Partner, InboxItem } from '../types'
 import { useData } from '../state/data'
 import { usePartner } from '../state/partner'
 import ImportChatPage from './ImportChat'
 import { QuickAdd } from '../components/QuickAdd'
 import { InboxCard } from '../components/InboxCard'
 import { Button, Field, inputClass } from '../ui'
+import { acceptItem, acceptAll as acceptAllSuggestions, dismissItem, ctxFor } from '../lib/inboxActions'
 
 export default function Onboarding() {
-  const { data, edit } = useData()
+  const { data, add, edit } = useData()
   const { activePartners, create } = usePartner()
   const navigate = useNavigate()
 
@@ -33,31 +34,27 @@ export default function Onboarding() {
     if (!trimmed) return
     setError(null)
     try {
-      await create(trimmed)
-      // Wait a moment for the partner provider state to update.
-      for (let i = 0; i < 20; i++) {
-        const found = activePartners.find((p) => p.name.trim().toLowerCase() === trimmed.toLowerCase())
-        if (found) {
-          setCreatedPartner(found)
-          break
-        }
-        await new Promise((r) => setTimeout(r, 50))
-      }
+      const created = await create(trimmed)
+      setCreatedPartner(created)
       setStep(2)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Errore durante la creazione')
     }
   }
 
-  const acceptAll = async () => {
+  const acceptOne = async (item: InboxItem) => {
     if (!partner) return
-    for (const item of pendingItems) {
-      await edit('suggestions', item.id, { status: 'accepted' })
-    }
+    const ctx = ctxFor(data, item.partner_id)
+    await acceptItem(item, ctx, { add, edit })
   }
 
-  const dismissItem = (id: string) => {
-    void edit('suggestions', id, { status: 'dismissed' })
+  const dismissOne = async (item: InboxItem) => {
+    await dismissItem(item, { edit })
+  }
+
+  const handleAcceptAll = async () => {
+    if (!partner) return
+    await acceptAllSuggestions(pendingItems, data, { add, edit })
   }
 
   return (
@@ -171,14 +168,12 @@ export default function Onboarding() {
                     <InboxCard
                       key={item.id}
                       item={item}
-                      onAccept={(accepted) => {
-                        void edit('suggestions', accepted.id, { status: 'accepted' })
-                      }}
-                      onDismiss={(dismissed) => dismissItem(dismissed.id)}
+                      onAccept={(accepted) => void acceptOne(accepted)}
+                      onDismiss={(dismissed) => void dismissOne(dismissed)}
                     />
                   ))}
                 </div>
-                <Button className="w-full" onClick={() => void acceptAll()}>
+                <Button className="w-full" onClick={() => void handleAcceptAll()}>
                   Accetta tutto
                 </Button>
               </>

@@ -1,6 +1,8 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import type { InboxItem } from '../types'
+import type { InboxItem, ImportantDate } from '../types'
 import { Badge, Card } from '../ui'
+import { kindLabel } from '../lib/labels'
+import { formatDay } from '../lib/dates'
 
 interface InboxCardProps {
   item: InboxItem
@@ -64,8 +66,14 @@ function titleFor(item: InboxItem): string {
       return `${preferenceLabel(String(p.category ?? ''))}: ${String(p.text ?? '')}`
     case 'wish':
       return String(p.title ?? '')
-    case 'date':
-      return `${String(p.kind)} · ${String(p.label ?? '')}`
+    case 'date': {
+      const rawKind = (p.kind ?? 'custom') as ImportantDate['kind']
+      const kindText = kindLabel(rawKind)
+      const label = String(p.label ?? '')
+      if (!label) return kindText
+      if (label === kindText) return label
+      return `${kindText} · ${label}`
+    }
     case 'person':
       return String(p.name ?? '')
     case 'place':
@@ -80,8 +88,11 @@ function detailFor(item: InboxItem): string | null {
   switch (item.kind) {
     case 'wish':
       return typeof p.note === 'string' ? p.note : null
-    case 'date':
-      return `📅 ${String(p.date ?? '')}`
+    case 'date': {
+      const date = p.date
+      if (!date) return null
+      return formatDay(String(date))
+    }
     case 'person':
       return typeof p.relation === 'string' ? p.relation : null
     case 'place':
@@ -169,26 +180,28 @@ export function InboxCard({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
-        className="relative flex items-start justify-between gap-3 p-3"
+        className="relative p-3"
         style={{
           transform: `translateX(${offset}px)`,
           transition: dragging ? 'none' : 'transform 150ms ease',
           touchAction: 'pan-y',
         }}
       >
-        {showPartner && partnerName ? (
-          <div className="shrink-0">
+        <div className="flex items-center gap-2">
+          {showPartner && partnerName ? (
             <Badge tone="accent">{partnerName}</Badge>
-          </div>
-        ) : null}
-        <div className="min-w-0 flex-1">
+          ) : null}
           <p className="text-xs font-medium uppercase tracking-wide text-muted">{kindLabel(item.kind)}</p>
-          <p className="mt-0.5 text-sm font-medium text-ink">{titleFor(item)}</p>
-          {detailFor(item) ? <p className="mt-0.5 text-xs text-muted">{detailFor(item)}</p> : null}
+        </div>
+
+        <div className="mt-2 space-y-0.5">
+          <p className="text-base font-medium text-ink">{titleFor(item)}</p>
+          {detailFor(item) ? <p className="text-xs text-muted">{detailFor(item)}</p> : null}
           {item.evidence ? <p className="mt-1 text-xs italic text-muted">«{item.evidence}»</p> : null}
           <p className="mt-1 text-[11px] text-muted/70">{sourceLabel(item.source)}</p>
         </div>
-        <div className="flex shrink-0 gap-2">
+
+        <div className="mt-3 flex justify-end gap-2">
           {onAccept ? (
             <button
               type="button"

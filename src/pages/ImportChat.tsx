@@ -54,8 +54,12 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
   const [loadingStatus, setLoadingStatus] = useState(true)
   const [showManualText, setShowManualText] = useState(false)
   const [changePartner, setChangePartner] = useState(false)
+  const [analyzedPartnerName, setAnalyzedPartnerName] = useState<string | null>(null)
 
   const latestDataRef = useRef(data)
+  const autoRunAllowedRef = useRef(false)
+  const autoRunRef = useRef<string | null>(null)
+  const handleAnalyzeRef = useRef<() => Promise<void>>(async () => {})
   useEffect(() => {
     latestDataRef.current = data
   }, [data])
@@ -109,6 +113,9 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
   }
 
   const handleContent = (content: string, name: string | null) => {
+    setAnalyzedPartnerName(null)
+    autoRunAllowedRef.current = false
+    autoRunRef.current = null
     setText(content)
     setFileName(name)
     const parsedChat = parseChat(content)
@@ -121,6 +128,7 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
       setPartner(m.partner)
       autoPickAuthor(m.partner, auths)
       setChangePartner(false)
+      autoRunAllowedRef.current = true
     } else if (m.kind === 'none') {
       setSuggestedName(m.suggestedName ?? '')
       setEditableName(m.suggestedName ?? '')
@@ -204,6 +212,7 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
       }
 
       setResultCount(rows.length)
+      setAnalyzedPartnerName(partner.name)
       setText('')
       setFileName(null)
       setParsed(null)
@@ -223,10 +232,23 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
     }
   }
 
+  useEffect(() => {
+    handleAnalyzeRef.current = handleAnalyze
+  }, [handleAnalyze])
+
+  useEffect(() => {
+    if (!autoRunAllowedRef.current) return
+    if (!partner || !parsed || match?.kind !== 'one' || showAuthorSelect || analyzing) return
+    const key = `${partner.id}:${parsed.messages.length}`
+    if (autoRunRef.current === key) return
+    autoRunRef.current = key
+    void handleAnalyzeRef.current()
+  }, [partner, parsed, match, showAuthorSelect, analyzing])
+
   const isAnalyzeDisabled = loadingStatus || statusEnabled === false || analyzing || !partner || !parsed
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 px-4 py-6">
+    <div className="mx-auto max-w-lg space-y-4 px-4 py-6 pb-28">
       {!compact ? (
         <header>
           <h1 className="font-display text-3xl text-ink">Importa chat</h1>
@@ -418,7 +440,7 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
           {!compact && resultCount !== null ? (
             <Card className="text-center">
               <p className="font-display text-xl text-ink">
-                {resultCount} novità per {partner?.name ?? 'lei'}
+                {resultCount} novità per {analyzedPartnerName || 'lei'}
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <Button onClick={() => navigate('/novita')}>Vedi le novità</Button>

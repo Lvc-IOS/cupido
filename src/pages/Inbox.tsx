@@ -5,6 +5,8 @@ import { useData } from '../state/data'
 import { usePartner } from '../state/partner'
 import { Button, Card } from '../ui'
 import { ConfirmButton } from '../components/ConfirmButton'
+import { QuickAdd } from '../components/QuickAdd'
+import { ChevronLeftIcon } from '../icons'
 import {
   acceptItem,
   dismissItem,
@@ -29,10 +31,12 @@ export default function InboxPage() {
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
   }, [data.suggestions, activeIds, selection])
 
-  const partnerName =
+  const selectedPartner =
     selection !== 'all'
-      ? activePartners.find((p) => p.id === selection)?.name
-      : undefined
+      ? activePartners.find((p) => p.id === selection) ?? null
+      : null
+
+  const partnerName = selectedPartner?.name
 
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(() => new Set())
   const [errorMap, setErrorMap] = useState<Record<string, string>>({})
@@ -122,7 +126,15 @@ export default function InboxPage() {
             Cose che ho capito dai messaggi: conferma solo quelle giuste
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => navigate('/')}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            if (window.history.length > 1) navigate(-1)
+            else navigate('/')
+          }}
+        >
+          <ChevronLeftIcon className="h-4 w-4" />
           Indietro
         </Button>
       </div>
@@ -144,6 +156,8 @@ export default function InboxPage() {
         </ConfirmButton>
         {busyIds.size > 0 && <p className="text-xs text-muted">Salvataggio in corso…</p>}
       </div>
+
+      <QuickAdd partner={selectedPartner} />
 
       {Object.entries(errorMap).map(([id, message]) => {
         const item = sortedItems.find((it) => it.id === id)

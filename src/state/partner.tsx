@@ -17,7 +17,7 @@ interface PartnerContextValue {
   select: (id: string | 'all') => void
   archive: (id: string) => Promise<void>
   unarchive: (id: string) => Promise<void>
-  create: (name: string) => Promise<void>
+  create: (name: string) => Promise<Partner>
 }
 
 const STORAGE_KEY = 'cupido.selection'
@@ -90,10 +90,11 @@ export function PartnerProvider({ children }: { children: ReactNode }) {
     await edit('partners', id, { archived_at: null })
   }
 
-  const create = async (name: string) => {
+  const create = async (name: string): Promise<Partner> => {
     const newRow: NewRow<Partner> = { name }
     const created = await add('partners', newRow)
     select(created.id)
+    return created
   }
 
   const current =

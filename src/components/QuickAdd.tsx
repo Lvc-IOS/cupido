@@ -153,6 +153,12 @@ export function QuickAdd({ partner }: QuickAddProps) {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              void handleSubmit()
+            }
+          }}
           placeholder={placeholder}
           className="min-h-11 flex-1 rounded-xl border border-line bg-card px-3 text-ink placeholder:text-muted"
         />
@@ -181,7 +187,9 @@ export function QuickAdd({ partner }: QuickAddProps) {
           <p className="text-sm text-muted">
             Ho capito: {preview.label} — {preview.title} ({currentPartner.name})
           </p>
-          {preview.detail && <p className="mt-1 text-xs text-muted">{preview.detail}</p>}
+          {preview.detail && text.trim() !== preview.detail && (
+            <p className="mt-1 text-xs text-muted">{preview.detail}</p>
+          )}
           <div className="mt-2 flex gap-2">
             <Button type="button" size="sm" onClick={() => void persist(pendingAnalysis!, currentPartner)}>
               Salva
