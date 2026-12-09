@@ -19,6 +19,7 @@ import PeoplePage from './pages/People'
 import ProfilePage from './pages/Profile'
 import RemindersPage from './pages/Reminders'
 import ApologizePage from './pages/Apologize'
+import ImportChatPage from './pages/ImportChat'
 
 function LoadingScreen() {
   return (
@@ -203,6 +204,7 @@ function Shell() {
             }
           />
           <Route path="/promemoria" element={<RemindersPage />} />
+          <Route path="/importa" element={<ImportChatPage />} />
           <Route
             path="/scusa"
             element={

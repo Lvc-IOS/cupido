@@ -19,6 +19,7 @@ import { kindLabel } from '../lib/labels'
 
 const LINKS = [
   { to: '/promemoria', label: 'Promemoria' },
+  { to: '/importa', label: 'Importa chat' },
   { to: '/scusa', label: 'Fare pace' },
   { to: '/persone', label: 'Persone' },
 ]
