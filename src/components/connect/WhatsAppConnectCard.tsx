@@ -15,6 +15,15 @@ interface WhatsAppConnectCardProps {
   onDemoSync: (source: 'whatsapp', partnerId: string) => Promise<void> | void
 }
 
+function statusLabel(status: string | null | undefined): string {
+  if (!status) return 'Mai sincronizzata'
+  if (status === 'ok') return 'OK'
+  if (status === 'ok:empty') return 'Nessun messaggio nuovo'
+  if (status === 'error:llm') return 'Errore analisi'
+  if (status === 'error:session') return 'Sessione da ricollegare'
+  return status
+}
+
 export function WhatsAppConnectCard({
   partner,
   status,
@@ -173,7 +182,7 @@ export function WhatsAppConnectCard({
             {linked.lastRunAt ? new Date(linked.lastRunAt).toLocaleString() : 'Mai'}
           </p>
           <p>
-            <span className="text-muted">Stato:</span> {linked.lastStatus ?? 'Nessuno'}
+            <span className="text-muted">Stato:</span> {statusLabel(linked.lastStatus)}
           </p>
         </div>
 

@@ -326,7 +326,7 @@ export default function ImportChatPage({ compact = false, onFinished }: ImportCh
           </details>
 
           <Card className="text-sm text-muted">
-            La chat non viene salvata. Resta sul tuo telefono finché non premi «Analizza»: poi un estratto viene inviato in modo sicuro al server per l'analisi con l'LLM e subito scartato. Salviamo solo ciò che confermi tu. Usa solo chat in cui sei coinvolto.
+            La chat non viene salvata. Resta sul tuo telefono finché non parte l'analisi: poi un estratto viene inviato in modo sicuro al server per l'analisi con l'LLM e subito scartato. Salviamo solo ciò che confermi tu. Usa solo chat in cui sei coinvolto.
           </Card>
 
           {match ? (
