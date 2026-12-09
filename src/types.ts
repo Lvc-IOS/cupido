@@ -28,36 +28,6 @@ export interface ChatLink {
   last_status?: string | null
 }
 
-export type SuggestionKindDb = 'preference' | 'wish' | 'date' | 'person' | 'place'
-export type InboxSource = 'import' | 'telegram' | 'whatsapp' | 'quick'
-export type InboxStatus = 'pending' | 'accepted' | 'dismissed'
-
-export interface InboxItem {
-  id: string
-  user_id: string
-  partner_id: string
-  created_at: string
-  kind: SuggestionKindDb
-  payload: Record<string, unknown>
-  evidence?: string | null
-  source: InboxSource
-  status: InboxStatus
-  key: string
-}
-
-export interface ChatLink {
-  id: string
-  user_id: string
-  partner_id: string
-  created_at: string
-  source: 'telegram' | 'whatsapp'
-  chat_ref: string
-  chat_label?: string | null
-  cursor?: string | null
-  last_run_at?: string | null
-  last_status?: string | null
-}
-
 export type TableName =
   | 'partners'
   | 'important_dates'
@@ -67,8 +37,6 @@ export type TableName =
   | 'date_nights'
   | 'flower_logs'
   | 'apologies'
-  | 'suggestions'
-  | 'chat_links'
   | 'suggestions'
   | 'chat_links'
 
