@@ -35,7 +35,7 @@ function formatPastDays(days: number): string {
 
 export default function DashboardPage() {
   const { data, add } = useData()
-  const { selection, select, activePartners } = usePartner()
+  const { selection, activePartners } = usePartner()
   const navigate = useNavigate()
   const today = todayISO()
 

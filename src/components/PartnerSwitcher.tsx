@@ -9,7 +9,7 @@ import { getTheme, setTheme, type ThemeChoice } from '../theme'
 import { useGoToPartner } from '../lib/nav'
 
 export function PartnerSwitcher() {
-  const { activePartners, archivedPartners, selection, current, select, archive, unarchive, create } =
+  const { activePartners, archivedPartners, selection, current, archive, unarchive, create } =
     usePartner()
   const goToPartner = useGoToPartner()
   const { email, signOut } = useAuth()
