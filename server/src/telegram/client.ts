@@ -47,14 +47,6 @@ export interface TgClient {
   disconnect: () => Promise<void>
 }
 
-function toDateString(ts: number): string {
-  return new Date(ts * 1000).toISOString().slice(0, 10)
-}
-
-function toTimeString(ts: number): string {
-  return new Date(ts * 1000).toISOString().slice(11, 16)
-}
-
 function isUser(entity: unknown): entity is Api.User {
   return entity instanceof Api.User
 }
