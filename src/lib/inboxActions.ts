@@ -3,11 +3,9 @@ import type { ApplyContext } from './applyAnalysis'
 import { planApply } from './applyAnalysis'
 import { inboxItemToAnalysis } from './inbox'
 import { todayISO } from './dates'
+import type { DataContextValue } from '../state/data'
 
-export interface Appliers {
-  add: (table: string, row: any) => Promise<any>
-  edit: (table: string, id: string, patch: any) => Promise<void>
-}
+export type Appliers = Pick<DataContextValue, 'add' | 'edit'>
 
 export function ctxFor(data: Data, partnerId: string): ApplyContext {
   const partner = data.partners.find((p) => p.id === partnerId)

@@ -24,7 +24,7 @@ const emptyData: Data = {
   chat_links: [],
 }
 
-interface DataContextValue {
+export interface DataContextValue {
   data: Data
   loading: boolean
   error: string | null
