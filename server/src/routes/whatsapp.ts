@@ -13,7 +13,27 @@ import { syncWhatsappLink } from '../whatsapp/sync'
 const STRICT_COUNT = 5
 const STRICT_WINDOW = '10 minutes'
 
-const lastSyncAt = new Map<string, number>()
+const SYNC_MAX_PER_HOUR = 6
+const SYNC_WINDOW_MS = 60 * 60 * 1000
+
+const syncAttempts = new Map<string, number[]>()
+
+function recentSyncAttempts(userId: string): number[] {
+  const now = Date.now()
+  return (syncAttempts.get(userId) ?? []).filter((ts) => now - ts < SYNC_WINDOW_MS)
+}
+
+function isRateLimited(userId: string): boolean {
+  const attempts = recentSyncAttempts(userId)
+  syncAttempts.set(userId, attempts)
+  return attempts.length >= SYNC_MAX_PER_HOUR
+}
+
+function recordSyncAttempt(userId: string): void {
+  const attempts = recentSyncAttempts(userId)
+  attempts.push(Date.now())
+  syncAttempts.set(userId, attempts)
+}
 
 export async function registerWhatsappRoutes(app: FastifyInstance): Promise<void> {
   app.post(
@@ -113,19 +133,18 @@ export async function registerWhatsappRoutes(app: FastifyInstance): Promise<void
         return reply.code(400).send({ error: 'bad_request' })
       }
 
-      const now = Date.now()
-      const last = lastSyncAt.get(userId) ?? 0
-      if (now - last < 600_000) {
-        return reply.code(429).send({ error: 'too_many_requests' })
-      }
-      lastSyncAt.set(userId, now)
-
       const { getLinks } = await import('../db')
       const links = await getLinks(userId, 'whatsapp')
       const link = links.find((l) => l.partner_id === body.partnerId)
       if (!link) {
         return reply.code(404).send({ error: 'link_not_found' })
       }
+
+      if (isRateLimited(userId)) {
+        return reply.code(429).send({ error: 'rate_limited' })
+      }
+
+      recordSyncAttempt(userId)
 
       const result = await syncWhatsappLink(userId, link)
       return reply.send(result)
