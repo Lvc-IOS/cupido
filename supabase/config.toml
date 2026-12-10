@@ -1,0 +1,7 @@
+project_id = "cupido"
+
+[functions.apologize]
+verify_jwt = true
+
+[functions.analyze-chat]
+verify_jwt = true
